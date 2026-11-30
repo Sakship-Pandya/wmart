@@ -30,9 +30,11 @@ function createClient(connectionString: string | undefined) {
 
 function getClient(): PrismaClient {
   const connectionString = getConnectionString();
-  if (process.env.NODE_ENV === "production") return createClient(connectionString).client;
 
-  // In development, reuse the existing client as long as DATABASE_URL hasn't changed.
+  // Reuse the one client (and its connection pool) as long as DATABASE_URL hasn't changed.
+  // This must hold in production too: `db` is a Proxy, so getClient() runs on every
+  // `db.x` access – creating a client here each time opened a new pool (a fresh ~2 s
+  // connection to the database) per query and never closed it.
   if (globalForPrisma.prisma && globalForPrisma.prismaUrl === connectionString) {
     return globalForPrisma.prisma;
   }
