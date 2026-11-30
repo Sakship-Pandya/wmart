@@ -58,7 +58,8 @@ export const contact = {
   phoneHref: "tel:+917829225000",
   email: "support@wmart.co.in",
   addressLines: ["F-517, 4th floor, F-Block, Sobo Center", "South Bopal, Ahmedabad – 380058", "Gujarat, India"],
-  mapUrl: "https://share.google/AyLuida2xcwQrD3tc",
+  // Opens Google Maps (the app on phones) at the office address, not a Google search page.
+  mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("F-517, Sobo Center, South Bopal, Ahmedabad, Gujarat 380058")}`,
 } as const;
 
 // Delhivery is the only courier.

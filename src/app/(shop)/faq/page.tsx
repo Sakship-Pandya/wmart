@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronDown, MessageCircle } from "lucide-react";
-import { PageHeader } from "@/components/shop/page-header";
+import { CircleHelp, Mail, MessageCircle, PackageSearch, Phone } from "lucide-react";
+import { Breadcrumbs } from "@/components/shop/breadcrumbs";
+import { FaqAccordion, type FaqItem } from "@/components/shop/faq/faq-accordion";
+import { Reveal } from "@/components/shop/faq/reveal";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { business, whatsappUrl } from "@/lib/site";
+import { business, contact, whatsappUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Frequently asked questions",
@@ -12,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 // Answers from the old WMart sites.
-const faqs: { q: string; a: React.ReactNode }[] = [
+const faqs: FaqItem[] = [
   {
     q: "How do I find the right battery or adapter for my laptop?",
     a: (
@@ -64,41 +66,103 @@ const faqs: { q: string; a: React.ReactNode }[] = [
   },
 ];
 
+// Full-width band: the background reaches both screen edges while the content stays in line with
+// the page (the shadow paints the sides; clip-path stops it spilling above or below). Set --band.
+const band = "bg-(--band) shadow-[0_0_0_100vmax_var(--band)] [clip-path:inset(0_-100vmax)]";
+
+const helpLinks = [
+  { icon: MessageCircle, title: "WhatsApp", detail: "78292 25000", href: whatsappUrl, external: true },
+  { icon: Phone, title: "Call us", detail: contact.phoneDisplay, href: contact.phoneHref, external: false },
+  { icon: Mail, title: "Email", detail: contact.email, href: `mailto:${contact.email}`, external: false },
+  { icon: PackageSearch, title: "Track your order", detail: "Follow your Delhivery parcel", href: "/track-order", external: false },
+];
+
+// FAQ: full-width header band, the questions (slide open/closed and rise in as they scroll into view) with a help card
+// beside them, and a full-width call to action at the end.
 export default function FaqPage() {
   return (
-    <div className="space-y-8">
-      <PageHeader
-        title="Frequently asked questions"
-        intro="Quick answers about ordering, shipping, payments and returns."
-      />
+    <div className="space-y-14">
+      {/* -mt-6 cancels <main>'s top padding so the band touches the header. */}
+      <section className={cn("-mt-6 py-12 [--band:var(--muted)] md:py-16", band)}>
+        <div className="relative">
+          <div aria-hidden className="pointer-events-none absolute -top-20 right-0 size-72 rounded-full bg-brand/15 blur-3xl" />
+          <div className="relative space-y-5">
+            <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "FAQ" }]} />
+            <p className="inline-flex animate-rise-in items-center gap-2 rounded-full bg-brand/10 px-3 py-1 text-sm font-semibold text-brand">
+              <CircleHelp className="size-4" />
+              Help centre
+            </p>
+            <h1 className="max-w-3xl animate-rise-in text-4xl font-bold tracking-tight [animation-delay:80ms] md:text-5xl">
+              Frequently asked questions
+            </h1>
+            <p className="max-w-2xl animate-rise-in text-lg text-muted-foreground [animation-delay:160ms]">
+              Quick answers about ordering, shipping, payments and returns.
+            </p>
+          </div>
+        </div>
+      </section>
 
-      <div className="max-w-3xl divide-y rounded-2xl border">
-        {faqs.map((f, i) => (
-          <details key={f.q} className="group" open={i === 0}>
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-heading hover:text-brand [&::-webkit-details-marker]:hidden">
-              {f.q}
-              <ChevronDown className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
-            </summary>
-            <div className="px-5 pb-5 text-muted-foreground">{f.a}</div>
-          </details>
-        ))}
+      <div className="grid items-start gap-10 lg:grid-cols-[1fr_340px]">
+        <FaqAccordion items={faqs} />
+
+        {/* Stays in view beside the questions on large screens. */}
+        <Reveal as="aside" className="space-y-4 rounded-2xl border p-6 lg:sticky lg:top-6">
+          <div>
+            <h2 className="text-lg font-bold">Can&apos;t find your answer?</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Our team replies quickly, {business.supportHours}.</p>
+          </div>
+          <ul className="space-y-1">
+            {helpLinks.map((l) => (
+              <li key={l.title}>
+                <a
+                  href={l.href}
+                  {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="group/link flex items-center gap-3 rounded-xl p-2.5 transition hover:bg-muted"
+                >
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand transition group-hover/link:bg-brand group-hover/link:text-brand-foreground">
+                    <l.icon className="size-5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-heading">{l.title}</span>
+                    <span className="block truncate text-sm text-muted-foreground">{l.detail}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </div>
 
-      <div className="flex max-w-3xl flex-col items-start gap-3 rounded-2xl bg-muted p-6 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="font-semibold text-heading">Still have a question?</p>
-          <p className="text-sm text-muted-foreground">Our team replies quickly on WhatsApp.</p>
+      <Reveal as="section" className={cn("py-12 [--band:var(--brand)] md:py-14", band)}>
+        <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
+          <div className="space-y-2">
+            <h2 className="text-2xl font-bold text-brand-foreground md:text-3xl">Not sure which part fits your laptop?</h2>
+            <p className="max-w-xl text-brand-foreground/85">
+              Send us your laptop model or the part number on your old battery or charger, and we&apos;ll confirm before you order.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(buttonVariants(), "h-11 rounded-full bg-background px-6 text-base font-semibold text-heading hover:bg-background/90")}
+            >
+              <MessageCircle data-icon="inline-start" />
+              Chat on WhatsApp
+            </a>
+            <Link
+              href="/contact"
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "h-11 rounded-full border-brand-foreground/60 bg-transparent px-6 text-base font-semibold text-brand-foreground hover:bg-brand-foreground/10 hover:text-brand-foreground",
+              )}
+            >
+              Contact us
+            </Link>
+          </div>
         </div>
-        <div className="flex gap-2">
-          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants(), "h-10 rounded-full px-5")}>
-            <MessageCircle data-icon="inline-start" />
-            Chat on WhatsApp
-          </a>
-          <Link href="/contact" className={cn(buttonVariants({ variant: "outline" }), "h-10 rounded-full px-5")}>
-            Contact us
-          </Link>
-        </div>
-      </div>
+      </Reveal>
     </div>
   );
 }

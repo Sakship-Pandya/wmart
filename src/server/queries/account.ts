@@ -24,12 +24,20 @@ export async function getCustomerOrders(customerId: string) {
   });
 }
 
+/** The customer's saved addresses, most recently used first. */
 export async function getCustomerAddresses(customerId: string) {
-  const rows = await db.address.findMany({ where: { customerId } });
-  return {
-    billing: rows.find((a) => a.type === "BILLING") ?? null,
-    shipping: rows.find((a) => a.type === "SHIPPING") ?? null,
-  };
+  return db.address.findMany({
+    where: { customerId },
+    orderBy: { updatedAt: "desc" },
+    select: { id: true, type: true, fullName: true, phone: true, line1: true, line2: true, city: true, state: true, pincode: true },
+    take: 50,
+  });
+}
+
+export type SavedAddress = Awaited<ReturnType<typeof getCustomerAddresses>>[number];
+
+export async function getCustomerAddress(customerId: string, id: string) {
+  return db.address.findFirst({ where: { id, customerId } });
 }
 
 export async function getCustomerDetails(customerId: string) {
