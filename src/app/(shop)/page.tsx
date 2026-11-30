@@ -3,17 +3,10 @@ import Link from "next/link";
 import {
   ArrowRight,
   BadgeIndianRupee,
-  BatteryFull,
-  Boxes,
-  Cable,
-  Keyboard,
   MessageCircle,
-  Mouse,
-  PlugZap,
   RotateCcw,
   ShieldCheck,
   Truck,
-  type LucideIcon,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { buttonVariants } from "@/components/ui/button";
@@ -23,11 +16,14 @@ import { SearchBar } from "@/components/shop/search-bar";
 import { ProductTabs, type ProductTab } from "@/components/shop/home/product-tabs";
 import { HeroCarousel } from "@/components/shop/home/hero-carousel";
 import { FIRST_TILES, ShopByPanel, TILE_GRID, type ShopByItem } from "@/components/shop/home/shop-by-panel";
+import { CategoryDealTiles } from "@/components/shop/home/category-deal-tiles";
+import { CompatibilityBanner } from "@/components/shop/home/compatibility-banner";
 import { brandLogo } from "@/lib/brand-logos";
 import {
   listBestDeals,
   listBrandsWithProducts,
   listCategoriesWithProducts,
+  listCategoryTiles,
   listHeroDealSlides,
   listLatestProducts,
   listProductsInCategory,
@@ -70,9 +66,15 @@ export default function HomePage() {
         ))}
       </section>
 
+      <Suspense fallback={<CategoryTilesSkeleton />}>
+        <HomeCategoryTiles />
+      </Suspense>
+
       <Suspense fallback={<ShopBySkeleton />}>
         <ShopBy />
       </Suspense>
+
+      <CompatibilityBanner />
 
       <section className="space-y-5">
         <h2 className="text-2xl font-bold">Products</h2>
@@ -201,6 +203,24 @@ function HeroButtons({ top }: { top: { name: string; slug: string }[] }) {
 }
 
 
+/** "Deals by category" tiles (live discounts and prices per category). */
+async function HomeCategoryTiles() {
+  return <CategoryDealTiles tiles={await listCategoryTiles(10)} />;
+}
+
+function CategoryTilesSkeleton() {
+  return (
+    <div className="space-y-5">
+      <Skeleton className="h-8 w-56" />
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
+        {Array.from({ length: 5 }, (_, i) => (
+          <Skeleton key={i} className="h-56 rounded-2xl sm:h-64" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ShopBySkeleton() {
   const row = (
     <div className={TILE_GRID}>
@@ -211,48 +231,19 @@ function ShopBySkeleton() {
   );
   return (
     <div className="space-y-5 rounded-3xl border bg-muted/40 p-4 sm:p-7">
-      <Skeleton className="h-7 w-48" />
-      {row}
       <Skeleton className="h-7 w-40" />
       {row}
     </div>
   );
 }
 
-const categoryIcons: Record<string, LucideIcon> = {
-  "laptop-batteries": BatteryFull,
-  "laptop-adapters": PlugZap,
-  "power-cables": Cable,
-  "laptop-keyboards": Keyboard,
-  accessories: Mouse,
-};
-
 function countLabel(n: number) {
   return `${n} ${n === 1 ? "product" : "products"}`;
 }
 
 async function ShopBy() {
-  const [categories, brands] = await Promise.all([listCategoriesWithProducts(50), listBrandsWithProducts(100)]);
-
-  // Card contents only – the panel wraps each one in a selectable button.
-  const categoryItems: ShopByItem[] = categories.map((c) => {
-    const Icon = categoryIcons[c.slug] ?? Boxes;
-    return {
-      slug: c.slug,
-      name: c.name,
-      content: (
-      <>
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand transition group-hover:bg-brand group-hover:text-brand-foreground sm:size-11">
-          <Icon className="size-4 sm:size-5" aria-hidden />
-        </span>
-        <span className="min-w-0">
-          <span className="block line-clamp-2 text-sm font-semibold leading-snug text-heading group-hover:text-brand">{c.name}</span>
-          <span className="block text-xs text-muted-foreground">{countLabel(c.count)}</span>
-        </span>
-      </>
-      ),
-    };
-  });
+  // Brands only: categories are shown just above as the "Deals by category" tiles.
+  const brands = await listBrandsWithProducts(100);
 
   const brandItems: ShopByItem[] = brands.map((b) => {
     const logo = brandLogo(b.slug);
@@ -288,7 +279,7 @@ async function ShopBy() {
   });
 
   return (
-<ShopByPanel categories={categoryItems} brands={brandItems} />
+<ShopByPanel brands={brandItems} />
   );
 }
 

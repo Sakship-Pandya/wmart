@@ -15,12 +15,12 @@ export const TILE_GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5";
 export const FIRST_TILES = 5;
 
 /**
- * Home page "Shop by category / brand" panel. Cards are toggles: pick any mix of categories and brands,
+ * Home page "Shop by category / brand" panel (the home page currently passes brands only). Cards are toggles: pick any mix of categories and brands,
  * then "Show products" opens /shop filtered to them – e.g. Laptop Batteries from Dell or Apple
  * (/shop?category=laptop-batteries&brand=dell&brand=apple). Each section shows its first row; its own
  * arrow slides the rest open when there are more.
  */
-export function ShopByPanel({ categories, brands }: { categories: ShopByItem[]; brands: ShopByItem[] }) {
+export function ShopByPanel({ categories = [], brands }: { categories?: ShopByItem[]; brands: ShopByItem[] }) {
   const [cats, setCats] = useState<string[]>([]);
   const [brs, setBrs] = useState<string[]>([]);
   const toggle = (list: string[], slug: string) => (list.includes(slug) ? list.filter((s) => s !== slug) : [...list, slug]);
@@ -29,15 +29,20 @@ export function ShopByPanel({ categories, brands }: { categories: ShopByItem[]; 
   const href = listingHref("/shop", {}, { category: cats, brand: brs });
 
   return (
-    <section aria-label="Shop by category or brand" className="rounded-3xl border bg-muted/40 p-4 sm:p-7">
-      <ShopBySection
-        title="Shop by category"
-        items={categories}
-        selected={cats}
-        onToggle={(slug) => setCats((l) => toggle(l, slug))}
-        empty="No categories yet – add products in the admin panel."
-      />
-      <div className="my-6 border-t sm:my-7" />
+    <section aria-label={categories.length ? "Shop by category or brand" : "Shop by brand"} className="rounded-3xl border bg-muted/40 p-4 sm:p-7">
+      {/* The category part is optional: the home page shows categories as deal tiles instead. */}
+      {categories.length > 0 && (
+        <>
+          <ShopBySection
+            title="Shop by category"
+            items={categories}
+            selected={cats}
+            onToggle={(slug) => setCats((l) => toggle(l, slug))}
+            empty="No categories yet – add products in the admin panel."
+          />
+          <div className="my-6 border-t sm:my-7" />
+        </>
+      )}
       <ShopBySection
         title="Shop by brand"
         items={brands}

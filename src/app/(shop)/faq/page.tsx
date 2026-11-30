@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CircleHelp, Mail, MessageCircle, PackageSearch, Phone } from "lucide-react";
 import { Breadcrumbs } from "@/components/shop/breadcrumbs";
 import { FaqAccordion, type FaqItem } from "@/components/shop/faq/faq-accordion";
-import { Reveal } from "@/components/shop/faq/reveal";
+import { Reveal } from "@/components/shop/reveal";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { business, contact, whatsappUrl } from "@/lib/site";
