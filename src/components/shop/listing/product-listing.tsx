@@ -47,7 +47,11 @@ export async function ProductListing({
 
       <div className="grid gap-8 lg:grid-cols-[250px_1fr]">
         <aside className="hidden lg:block" aria-label="Filters">
-          <div className="sticky top-6">
+          {/* Stays in view while the products scroll, and scrolls on its own when the filters are
+              taller than the screen (overscroll-contain: reaching its end doesn't scroll the page).
+              The scroll box also clips sideways, so -ml-2/pl-2 and py-1 give checkboxes, focus rings and
+              the price slider's handles room without moving the filters out of line with the page. */}
+          <div className="sticky top-4 -ml-2 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain py-1 pr-3 pl-2 [scrollbar-gutter:stable] [scrollbar-width:thin]">
             <ListingFilters pathname={pathname} query={keep} {...filters} />
           </div>
         </aside>

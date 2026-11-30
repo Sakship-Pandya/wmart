@@ -10,8 +10,11 @@ import type { AppliedCoupon } from "@/server/coupons";
 
 const idle: CartActionState = { status: "idle" };
 
-/** Coupon box in the cart. Shows the applied code (with Remove) or the field to enter one. */
-export function CouponForm({ applied }: { applied?: AppliedCoupon | null }) {
+/**
+ * Coupon box in the cart and at checkout. Shows the applied code (with Remove) or the field to enter one.
+ * `source` "buy-now" checks the code against the Buy Now product instead of the cart.
+ */
+export function CouponForm({ applied, source = "cart" }: { applied?: AppliedCoupon | null; source?: "cart" | "buy-now" }) {
   const [state, action, pending] = useActionState(applyCoupon, idle);
   const [removing, startRemove] = useTransition();
 
@@ -47,6 +50,7 @@ export function CouponForm({ applied }: { applied?: AppliedCoupon | null }) {
 
   return (
     <form action={action} className="space-y-2">
+      <input type="hidden" name="source" value={source} />
       <label htmlFor="coupon" className="text-sm font-medium text-heading">Coupon code</label>
       <div className="flex gap-2">
         <Input

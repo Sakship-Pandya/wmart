@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BadgeCheck, ShieldCheck, Truck, Zap } from "lucide-react";
+import { BadgeCheck, ShieldCheck, Truck } from "lucide-react";
 import { discountPercent, formatPrice } from "@/lib/format";
 import { business } from "@/lib/site";
 import { shortenText } from "@/lib/text";
@@ -23,7 +23,7 @@ function descriptionExcerpt(description: string | null | undefined): string {
 }
 
 // Product card: a full-width list row (like a marketplace search result) – large image on the left;
-// title, price, delivery, a short description, then Add To Cart / Buy Now on the right.
+// title, price, delivery, a short description, then Add To Cart on the right.
 export function ProductCard({
   product: { description, ...product },
   eager = false,
@@ -115,19 +115,10 @@ export function ProductCard({
         {excerpt && <p className="line-clamp-1 text-xs text-muted-foreground sm:text-[13px]">{excerpt}</p>}
 
         <div className="mt-1.5 flex items-center gap-2">
-          {/* Add To Cart from tablet width up (hidden on phones to keep rows compact).
-              relative z-10 lifts it above the card-wide link so it adds to the cart instead of opening the page. */}
-          <div className="relative z-10 hidden w-36 sm:block">
+          {/* relative z-10 lifts it above the card-wide link so it adds to the cart instead of opening the page. */}
+          <div className="relative z-10 w-36">
             <CardAddToCart product={product} />
           </div>
-          {/* Buy Now looks like a button; the click is handled by the card-wide link (opens the product page). */}
-          <span
-            aria-hidden
-            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-brand px-4 text-xs font-semibold whitespace-nowrap text-brand-foreground transition group-hover:bg-brand/85 sm:h-9 sm:w-36 sm:text-sm"
-          >
-            <Zap className="size-3.5" />
-            Buy Now
-          </span>
         </div>
       </div>
     </article>

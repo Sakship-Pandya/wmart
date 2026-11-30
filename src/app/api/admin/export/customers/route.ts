@@ -39,7 +39,8 @@ export async function GET(request: Request) {
   const ids = rows.map((r) => r.id);
   const [addresses, counted] = ids.length
     ? await Promise.all([
-        db.address.findMany({ where: { customerId: { in: ids } } }),
+        // Oldest first, so the map below keeps the most recently used address of each type.
+        db.address.findMany({ where: { customerId: { in: ids } }, orderBy: { updatedAt: "asc" } }),
         db.order.groupBy({
           by: ["customerId"],
           where: { customerId: { in: ids }, status: { notIn: ["CANCELLED", "RETURNED"] }, paymentStatus: { not: "FAILED" } },
