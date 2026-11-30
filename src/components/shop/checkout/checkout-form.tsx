@@ -5,7 +5,7 @@ import { Banknote, CreditCard, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, FormMessage, TextInput, firstError } from "@/components/shop/auth/form-parts";
-import { AddressFields } from "@/components/shop/forms/address-fields";
+import { AddressPicker, type PickerAddress } from "./address-picker";
 import { placeOrder } from "@/server/actions/checkout";
 import { initialFormState } from "@/lib/validation/forms";
 import { cn } from "@/lib/utils";
@@ -27,18 +27,29 @@ const paymentOptions = [
   },
 ] as const;
 
-type SavedAddress = Parameters<typeof AddressFields>[0]["initial"];
+type CheckoutInitial = {
+  email?: string;
+  /** Signed-in customer's saved addresses, most recently used first. */
+  addresses?: PickerAddress[];
+  /** Saved address to pick for billing at first (the last one used for billing). */
+  billingId?: string;
+  /** Prefill for a new address. */
+  contact?: { fullName?: string; phone?: string };
+};
 
-/** `initial` = signed-in customer's email and saved addresses (from My account), used to prefill the form. */
-export function CheckoutForm({ initial }: { initial?: { email?: string; shipping?: SavedAddress; billing?: SavedAddress; billingDiffers?: boolean } }) {
+/** `initial` = signed-in customer's email and saved addresses (from My account). */
+export function CheckoutForm({ initial, source = "cart" }: { initial?: CheckoutInitial; source?: "cart" | "buy-now" }) {
   const [state, action, pending] = useActionState(placeOrder, initialFormState);
-  const [billingSame, setBillingSame] = useState(!initial?.billingDiffers);
+  const [billingSame, setBillingSame] = useState(true);
+  const addresses = initial?.addresses ?? [];
   const [payment, setPayment] = useState<string>("payu");
   const err = (f: string) => firstError(state, f);
 
   return (
     <form action={action} noValidate className="space-y-6">
       <FormMessage state={state} />
+      {/* "buy-now": the order is only the Buy Now product, not the cart. */}
+      <input type="hidden" name="source" value={source} />
 
       <section className="space-y-3.5">
         <h2 className="text-lg font-bold">Contact</h2>
@@ -50,7 +61,7 @@ export function CheckoutForm({ initial }: { initial?: { email?: string; shipping
 
       <section className="space-y-3.5">
         <h2 className="text-lg font-bold">Shipping address</h2>
-        <AddressFields prefix="shipping" state={state} initial={initial?.shipping} />
+        <AddressPicker prefix="shipping" addresses={addresses} state={state} newInitial={initial?.contact} />
       </section>
 
       <section className="space-y-3.5">
@@ -67,7 +78,7 @@ export function CheckoutForm({ initial }: { initial?: { email?: string; shipping
         {!billingSame && (
           <div className="space-y-3.5 animate-in fade-in slide-in-from-top-2 duration-300 motion-reduce:animate-none">
             <h2 className="text-lg font-bold">Billing address</h2>
-            <AddressFields prefix="billing" state={state} initial={initial?.billing} />
+            <AddressPicker prefix="billing" addresses={addresses} defaultId={initial?.billingId} state={state} newInitial={initial?.contact} />
           </div>
         )}
       </section>

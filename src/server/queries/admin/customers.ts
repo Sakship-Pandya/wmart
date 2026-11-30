@@ -52,7 +52,7 @@ export async function listAdminCustomerRows(params: { q?: string; sort?: string;
       phone: true,
       createdAt: true,
       passwordHash: true,
-      addresses: { where: { type: "SHIPPING" }, select: { city: true, state: true }, take: 1 },
+      addresses: { orderBy: { updatedAt: "desc" }, select: { city: true, state: true }, take: 1 },
     },
   });
   const ids = customers.map((c) => c.id);
@@ -113,7 +113,7 @@ export async function getAdminCustomer(id: string) {
   const customer = await db.customer.findUnique({
     where: { id },
     include: {
-      addresses: { orderBy: { type: "asc" } },
+      addresses: { orderBy: { updatedAt: "desc" } },
       orders: {
         orderBy: { createdAt: "desc" },
         select: { id: true, orderNumber: true, createdAt: true, status: true, paymentStatus: true, paymentMethod: true, total: true, _count: { select: { items: true } } },

@@ -153,9 +153,10 @@ export async function updateAccountDetails(_prev: FormState, formData: FormData)
   };
 }
 
+/** My account → Addresses → Add / Edit. A hidden `id` field edits that address; without it, adds a new one. */
 export async function saveAddress(_prev: FormState, formData: FormData): Promise<FormState> {
-  const type = text(formData, "type") === "billing" ? "BILLING" : "SHIPPING";
-  const prefix = type === "BILLING" ? "billing" : "shipping";
+  const id = text(formData, "id");
+  const prefix = "shipping";
   const fields = ["fullName", "phone", "line1", "line2", "city", "state", "pincode"] as const;
   const values = Object.fromEntries(fields.map((f) => [`${prefix}.${f}`, text(formData, `${prefix}.${f}`)]));
   const parsed = addressSchema.safeParse(Object.fromEntries(fields.map((f) => [f, text(formData, `${prefix}.${f}`)])));
@@ -167,10 +168,23 @@ export async function saveAddress(_prev: FormState, formData: FormData): Promise
   const session = await getCurrentCustomer();
   if (!session) return { status: "error", message: "Your session has ended. Please log in again.", values };
   const data = { ...parsed.data, line2: parsed.data.line2 || null };
-  await db.address.upsert({
-    where: { customerId_type: { customerId: session.id, type } },
-    create: { customerId: session.id, type, ...data },
-    update: data,
-  });
+  if (id) {
+    // updateMany with the customer id, so a customer can only ever edit their own address.
+    const { count } = await db.address.updateMany({ where: { id, customerId: session.id }, data });
+    if (count === 0) return { status: "error", message: "This address no longer exists.", values };
+  } else {
+    if ((await db.address.count({ where: { customerId: session.id } })) >= 50) {
+      return { status: "error", message: "You can save up to 50 addresses. Please delete one you no longer use.", values };
+    }
+    await db.address.create({ data: { customerId: session.id, type: "SHIPPING", ...data } });
+  }
   redirect("/account/addresses?saved=1");
+}
+
+/** My account → Addresses → Delete. */
+export async function deleteAddress(formData: FormData): Promise<void> {
+  const session = await getCurrentCustomer();
+  if (!session) redirect("/login?next=/account/addresses");
+  await db.address.deleteMany({ where: { id: text(formData, "id"), customerId: session.id } });
+  redirect("/account/addresses?deleted=1");
 }

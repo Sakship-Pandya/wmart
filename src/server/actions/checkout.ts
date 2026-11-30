@@ -11,13 +11,14 @@ import { redirect } from "next/navigation";
 import { addressSchema, checkoutSchema, type FormState } from "@/lib/validation/forms";
 import { fieldErrorsFrom, text } from "@/lib/validation/errors";
 import { getCart } from "@/server/queries/cart";
-import { readCartCookie, writeCartCookie } from "@/lib/cart-cookie";
+import { checkoutSourceFrom, readCheckoutLines, writeBuyNowCookie, writeCartCookie } from "@/lib/cart-cookie";
 import { readCouponCookie, writeCouponCookie } from "@/server/coupons";
 import { getCurrentCustomer } from "@/lib/customer-session";
 import { grantOrderAccess } from "@/lib/order-access";
 import { db } from "@/lib/db";
 import { asAddress, type AddressSnapshot } from "@/lib/orders";
 import { CheckoutError, placeOrder as createOrder } from "@/server/orders/place-order";
+import { rememberAddress, sameAddress } from "@/server/addresses";
 
 const addressFields = ["fullName", "phone", "line1", "line2", "city", "state", "pincode"] as const;
 
@@ -56,9 +57,15 @@ export async function placeOrder(_prev: FormState, formData: FormData): Promise<
     values[`billing.${f}`] = billing[f];
   }
 
-  const cart = await getCart();
+  // "buy-now": order only the product the shopper clicked Buy Now on; the cart is not touched.
+  const source = checkoutSourceFrom(formData.get("source"));
+  const cart = await getCart(source);
   if (cart.lines.length === 0) {
-    return { status: "error", message: "Your cart is empty – add a product before checking out.", values };
+    return {
+      status: "error",
+      message: source === "buy-now" ? "This product is no longer available – please open it again." : "Your cart is empty – add a product before checking out.",
+      values,
+    };
   }
 
   const parsed = checkoutSchema.safeParse(input);
@@ -114,7 +121,7 @@ export async function placeOrder(_prev: FormState, formData: FormData): Promise<
   let order: { id: string; orderNumber: number };
   try {
     order = await createOrder({
-      lines: await readCartCookie(),
+      lines: await readCheckoutLines(source),
       couponCode: (await readCouponCookie()) || undefined,
       email: data.email,
       shipping: shippingAddress,
@@ -129,10 +136,11 @@ export async function placeOrder(_prev: FormState, formData: FormData): Promise<
     return { status: "error", message: "Sorry, we couldn't place your order. Please try again in a moment.", values };
   }
 
-  // Order saved: empty the cart, remember the addresses for next time, open the confirmation page.
-  await writeCartCookie([]);
+  // Order saved: empty the cart (or, for Buy Now, only forget that product – the cart stays), remember the addresses for next time, open the confirmation page.
+  if (source === "buy-now") await writeBuyNowCookie(null);
+  else await writeCartCookie([]);
   await writeCouponCookie("");
-  if (customer) await saveMissingAddresses(customer.id, shippingAddress, billingAddress);
+  if (customer) await saveAddresses(customer.id, shippingAddress, billingAddress);
   await grantOrderAccess(order.id);
   // Confirmation email after the response, so a slow email service never delays the order page.
   const trackUrl = `${await siteUrl()}/track-order`;
@@ -142,16 +150,12 @@ export async function placeOrder(_prev: FormState, formData: FormData): Promise<
   redirect(`/order/${order.id}?placed=1`);
 }
 
-/** Saves the checkout addresses to My account → Addresses, only where the customer has none saved yet. */
-async function saveMissingAddresses(customerId: string, shipping: AddressSnapshot, billing: AddressSnapshot) {
+/** Adds the checkout addresses to My account → Addresses (skipping ones already saved). */
+async function saveAddresses(customerId: string, shipping: AddressSnapshot, billing: AddressSnapshot) {
   try {
-    const existing = await db.address.findMany({ where: { customerId }, select: { type: true } });
-    const has = new Set(existing.map((a) => a.type));
-    const toCreate = [
-      ...(has.has("SHIPPING") ? [] : [{ customerId, type: "SHIPPING" as const, ...shipping, line2: shipping.line2 || null }]),
-      ...(has.has("BILLING") ? [] : [{ customerId, type: "BILLING" as const, ...billing, line2: billing.line2 || null }]),
-    ];
-    if (toCreate.length) await db.address.createMany({ data: toCreate, skipDuplicates: true });
+    // Billing first, so the shipping address ends up as the most recently used one.
+    if (!sameAddress(shipping, billing)) await rememberAddress(customerId, "BILLING", billing);
+    await rememberAddress(customerId, "SHIPPING", shipping);
   } catch (err) {
     // Never fail a placed order because of this convenience step.
     console.error("saving checkout addresses failed", err);

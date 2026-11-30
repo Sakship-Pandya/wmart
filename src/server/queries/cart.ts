@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { readCartCookie } from "@/lib/cart-cookie";
+import { readCartCookie, readCheckoutLines, type CheckoutSource } from "@/lib/cart-cookie";
 import { getAppliedCoupon, type AppliedCoupon } from "@/server/coupons";
 
 // Reads the cart cookie and fills in current product details and prices from the database.
@@ -32,8 +32,9 @@ export type Cart = {
   total: number;
 };
 
-export async function getCart(): Promise<Cart> {
-  const cookieLines = await readCartCookie();
+/** The cart, or with source "buy-now" just the product the shopper clicked Buy Now on. */
+export async function getCart(source: CheckoutSource = "cart"): Promise<Cart> {
+  const cookieLines = await readCheckoutLines(source);
   const products = cookieLines.length
     ? await db.product.findMany({
         where: { id: { in: cookieLines.map((l) => l.p) }, isActive: true },
