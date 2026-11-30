@@ -57,6 +57,12 @@ export async function placeOrder(_prev: FormState, formData: FormData): Promise<
     values[`billing.${f}`] = billing[f];
   }
 
+  // Orders need an account (the checkout page sends signed-out shoppers to log in first).
+  const customer = await getCurrentCustomer();
+  if (!customer) {
+    return { status: "error", message: "Please log in or register to place your order. Your cart is saved.", values };
+  }
+
   // "buy-now": order only the product the shopper clicked Buy Now on; the cart is not touched.
   const source = checkoutSourceFrom(formData.get("source"));
   const cart = await getCart(source);
@@ -116,7 +122,6 @@ export async function placeOrder(_prev: FormState, formData: FormData): Promise<
   }
 
   const billingAddress = data.billingSameAsShipping ? data.shipping : addressSchema.parse(data.billing);
-  const customer = await getCurrentCustomer();
 
   let order: { id: string; orderNumber: number };
   try {
@@ -128,7 +133,7 @@ export async function placeOrder(_prev: FormState, formData: FormData): Promise<
       billing: billingAddress,
       notes: data.notes,
       paymentMethod: "COD",
-      customerId: customer?.id ?? null,
+      customerId: customer.id,
     });
   } catch (err) {
     if (err instanceof CheckoutError) return { status: "error", message: err.message, values };
@@ -140,7 +145,7 @@ export async function placeOrder(_prev: FormState, formData: FormData): Promise<
   if (source === "buy-now") await writeBuyNowCookie(null);
   else await writeCartCookie([]);
   await writeCouponCookie("");
-  if (customer) await saveAddresses(customer.id, shippingAddress, billingAddress);
+  await saveAddresses(customer.id, shippingAddress, billingAddress);
   await grantOrderAccess(order.id);
   // Confirmation email after the response, so a slow email service never delays the order page.
   const trackUrl = `${await siteUrl()}/track-order`;
