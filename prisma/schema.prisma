@@ -123,8 +123,9 @@ enum AddressType {
   BILLING
 }
 
-// One saved shipping and one saved billing address per customer
-// (My account > Addresses), used to prefill checkout.
+// Address book (My account > Addresses). Every new address a signed-in customer uses at
+// checkout is saved here, and checkout lets them pick any saved address again.
+// `type` = where it was first used (shipping or billing); any address can be picked for either.
 model Address {
   id         String      @id @default(cuid())
   customerId String
@@ -138,9 +139,9 @@ model Address {
   state      String
   pincode    String // 6 digits
   createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
+  updatedAt  DateTime    @updatedAt // last used or edited; newest is shown first
 
-  @@unique([customerId, type])
+  @@index([customerId])
 }
 
 // ─── Orders ───────────────────────────────────────────────────────────────────

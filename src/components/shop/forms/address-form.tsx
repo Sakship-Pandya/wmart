@@ -10,14 +10,14 @@ import { AddressFields } from "./address-fields";
 
 type Initial = Parameters<typeof AddressFields>[0]["initial"];
 
-/** My account → Addresses → Add / Edit (billing or shipping). */
-export function AddressForm({ type, initial }: { type: "billing" | "shipping"; initial?: Initial }) {
+/** My account → Addresses → Add a new address, or edit the saved address `id`. */
+export function AddressForm({ id, initial }: { id?: string; initial?: Initial }) {
   const [state, action, pending] = useActionState(saveAddress, initialFormState);
   return (
     <form action={action} noValidate className="max-w-2xl space-y-5">
       <FormMessage state={state} />
-      <input type="hidden" name="type" value={type} />
-      <AddressFields prefix={type} state={state} initial={initial} />
+      {id && <input type="hidden" name="id" value={id} />}
+      <AddressFields prefix="shipping" state={state} initial={initial} />
       <div className="flex flex-wrap items-center gap-4">
         <Button type="submit" disabled={pending} className="h-10 rounded-full px-6 text-base font-semibold">
           {pending ? "Saving…" : "Save address"}

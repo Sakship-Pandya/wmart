@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { MAX_QTY, readCartCookie, writeCartCookie } from "@/lib/cart-cookie";
+import { MAX_QTY, checkoutSourceFrom, readBuyNowCookie, readCartCookie, writeBuyNowCookie, writeCartCookie } from "@/lib/cart-cookie";
 import { couponDiscount, couponProblem, normalizeCouponCode } from "@/lib/coupons";
 import { formatPrice } from "@/lib/format";
 import { getCurrentCustomer } from "@/lib/customer-session";
@@ -28,7 +28,7 @@ async function findBuyable(productId: string) {
   });
 }
 
-/** Adds to the quantity already in the cart (used by Add To Cart / Buy Now). */
+/** Adds to the quantity already in the cart (Add To Cart). */
 async function add(productId: string, quantity: number): Promise<CartActionState> {
   const product = await findBuyable(productId);
   if (!product) return { status: "error", message: "This product is no longer available." };
@@ -56,9 +56,12 @@ export async function addToCart(_prev: CartActionState, formData: FormData): Pro
 export async function buyNow(_prev: CartActionState, formData: FormData): Promise<CartActionState> {
   const parsed = input.safeParse({ productId: formData.get("productId"), quantity: formData.get("quantity") ?? 1 });
   if (!parsed.success) return { status: "error", message: "Please choose a valid quantity." };
-  const result = await add(parsed.data.productId, parsed.data.quantity);
-  if (result.status === "error") return result;
-  redirect("/checkout");
+  // Buy Now checks out just this product and quantity. The cart is left exactly as it was.
+  const product = await findBuyable(parsed.data.productId);
+  if (!product) return { status: "error", message: "This product is no longer available." };
+  if (product.stock <= 0) return { status: "error", message: "Sorry, this product is out of stock." };
+  await writeBuyNowCookie({ p: product.id, q: Math.min(Math.max(1, parsed.data.quantity), product.stock, MAX_QTY) });
+  redirect("/checkout?buy=now");
 }
 
 /** Sets the exact quantity of a cart line (0 removes it). */
@@ -91,7 +94,8 @@ export async function applyCoupon(_prev: CartActionState, formData: FormData): P
   const coupon = code ? await findCoupon(code) : null;
   if (!coupon) return { status: "error", message: `The code ${raw.toUpperCase()} doesn't exist.`, at: Date.now() };
 
-  const cart = await getCart();
+  // On a Buy Now checkout the coupon is checked against that one product, not the cart.
+  const cart = await getCart(checkoutSourceFrom(formData.get("source")));
   if (cart.lines.length === 0) return { status: "error", message: "Add a product to your cart first.", at: Date.now() };
   const problem = couponProblem(coupon, cart.subtotal);
   if (problem) return { status: "error", message: problem, at: Date.now() };
@@ -115,4 +119,15 @@ export async function applyCoupon(_prev: CartActionState, formData: FormData): P
 
 export async function removeCoupon(): Promise<void> {
   await writeCouponCookie("");
+}
+
+/** Buy Now checkout: changes the quantity of the Buy Now product (the cart isn't touched). */
+export async function updateBuyNowQuantity(formData: FormData): Promise<void> {
+  const parsed = input.safeParse({ productId: formData.get("productId"), quantity: formData.get("quantity") });
+  if (!parsed.success || parsed.data.quantity < 1) return;
+  const current = (await readBuyNowCookie())[0];
+  if (!current || current.p !== parsed.data.productId) return;
+  const product = await findBuyable(current.p);
+  if (!product || product.stock <= 0) return;
+  await writeBuyNowCookie({ p: current.p, q: Math.min(parsed.data.quantity, product.stock, MAX_QTY) });
 }
