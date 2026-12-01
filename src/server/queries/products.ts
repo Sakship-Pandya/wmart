@@ -230,3 +230,30 @@ export async function quickSearch(query: string, take = 6) {
     take,
   });
 }
+
+export type NavCategory = { name: string; slug: string; count: number; brands: { name: string; slug: string; count: number }[] };
+
+/**
+ * Header nav row: categories with products (largest first), each with the brands it has
+ * (most products first) – for the "Laptop Batteries ▾ → Dell, HP…" drop-downs.
+ */
+export async function listNavCategories(take = 6): Promise<NavCategory[]> {
+  await connection();
+  const rows = await db.product.findMany({
+    where: { isActive: true },
+    select: { category: { select: { name: true, slug: true } }, brand: { select: { name: true, slug: true } } },
+  });
+  const map = new Map<string, NavCategory & { brandMap: Map<string, { name: string; slug: string; count: number }> }>();
+  for (const r of rows) {
+    const c = map.get(r.category.slug) ?? { ...r.category, count: 0, brands: [], brandMap: new Map() };
+    c.count++;
+    const b = c.brandMap.get(r.brand.slug) ?? { ...r.brand, count: 0 };
+    b.count++;
+    c.brandMap.set(r.brand.slug, b);
+    map.set(r.category.slug, c);
+  }
+  return [...map.values()]
+    .sort((a, b) => b.count - a.count)
+    .slice(0, take)
+    .map(({ brandMap, ...c }) => ({ ...c, brands: [...brandMap.values()].sort((a, b) => b.count - a.count) }));
+}

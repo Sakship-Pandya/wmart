@@ -5,7 +5,7 @@ export function PriceTag({ mrp, price, size = "md" }: { mrp: number; price: numb
   const off = discountPercent(mrp, price);
   return (
     <div className="flex flex-wrap items-baseline gap-2">
-      <span className={cn("font-bold text-brand", size === "lg" ? "text-3xl" : "text-lg")}>{formatPrice(price)}</span>
+      <span className={cn("font-bold", off > 0 ? "text-sale" : "text-heading", size === "lg" ? "text-3xl" : "text-lg")}>{formatPrice(price)}</span>
       {off > 0 && (
         <>
           <span className={cn("text-muted-foreground line-through", size === "lg" ? "text-base" : "text-sm")}>{formatPrice(mrp)}</span>

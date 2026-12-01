@@ -79,7 +79,7 @@ async function CartContents() {
         ))}
       </ul>
 
-      <aside className="space-y-5 rounded-2xl bg-muted p-6 lg:sticky lg:top-6">
+      <aside className="space-y-5 rounded-2xl bg-muted p-6 lg:sticky lg:top-[calc(var(--header-h,0px)+1.5rem)]">
         <h2 className="text-lg font-bold">Order summary</h2>
         <OrderSummaryTotals cart={cart} />
         <CouponForm applied={cart.coupon} />

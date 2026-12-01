@@ -2,26 +2,27 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, Store, User, ShoppingCart } from "lucide-react";
+import { BadgePercent, Menu, Store, User } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import type { MenuItem } from "./categories-menu";
 
+export type MenuItem = { name: string; slug: string; count: number };
+
+// Shop, Deals and My account are in the bottom bar, so the menu only lists the other pages.
 const pages = [
   { href: "/", label: "Home" },
-  { href: "/shop", label: "Shop all products" },
-  { href: "/shop?sort=discount", label: "Discounts" },
+  { href: "/shop?sort=latest", label: "New arrivals" },
   { href: "/track-order", label: "Track order" },
+  { href: "/pages/refund-policy", label: "Returns & exchange" },
   { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact us" },
-  { href: "/account", label: "My account" },
 ];
 
 /**
- * Phones and tablets: hamburger button in the header, a slide-in menu with "Menu" and
- * "Categories" tabs, and a bar fixed to the bottom with Cart, My account, Menu and Shop (like the old site).
+ * Phones and tablets: a bar fixed to the bottom (Shop, Deals, Menu, My account) and the slide-in
+ * menu it opens, with "Menu" and "Categories" tabs. The cart stays in the header (with its count).
  */
-export function MobileNav({ categories, brands, cartCount }: { categories: MenuItem[]; brands: MenuItem[]; cartCount: React.ReactNode }) {
+export function MobileNav({ categories, brands }: { categories: MenuItem[]; brands: MenuItem[] }) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"menu" | "categories">("menu");
   const close = () => setOpen(false);
@@ -34,26 +35,19 @@ export function MobileNav({ categories, brands, cartCount }: { categories: MenuI
 
   return (
     <>
-      <button type="button" onClick={() => openMenu("menu")} aria-label="Open menu" className="flex size-10 items-center justify-center rounded-full hover:bg-muted lg:hidden">
-        <Menu className="size-5" />
-      </button>
 
       <nav aria-label="Quick links" className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-background/95 backdrop-blur lg:hidden">
-        <Link href="/cart" className={cn(barItem, "relative")}>
-          <span className="relative">
-            <ShoppingCart className="size-5" aria-hidden />
-            {cartCount}
-          </span>
-          Cart
+        <Link href="/shop" className={barItem}>
+          <Store className="size-5" aria-hidden /> Shop
         </Link>
-        <Link href="/account" className={barItem}>
-          <User className="size-5" aria-hidden /> My account
+        <Link href="/shop?sort=discount" className={barItem}>
+          <BadgePercent className="size-5" aria-hidden /> Deals
         </Link>
         <button type="button" onClick={() => openMenu("categories")} className={barItem}>
           <Menu className="size-5" aria-hidden /> Menu
         </button>
-        <Link href="/shop" className={barItem}>
-          <Store className="size-5" aria-hidden /> Shop
+        <Link href="/account" className={barItem}>
+          <User className="size-5" aria-hidden /> My account
         </Link>
       </nav>
 

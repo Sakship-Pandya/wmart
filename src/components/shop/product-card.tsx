@@ -77,11 +77,11 @@ export function ProductCard({
         </Link>
 
         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-          <span className={cn("text-base font-bold sm:text-lg", off > 0 ? "text-brand" : "text-heading")}>{formatPrice(product.price)}</span>
+          <span className={cn("text-base font-bold sm:text-lg", off > 0 ? "text-sale" : "text-heading")}>{formatPrice(product.price)}</span>
           {off > 0 && (
             <>
               <span className="text-xs text-muted-foreground line-through">{formatPrice(product.mrp)}</span>
-              <span className="rounded-md bg-brand/10 px-1.5 py-0.5 text-[11px] font-bold text-brand">-{off}%</span>
+              <span className="rounded-md bg-sale/10 px-1.5 py-0.5 text-[11px] font-bold text-sale">-{off}%</span>
             </>
           )}
         </div>

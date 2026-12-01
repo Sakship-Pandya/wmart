@@ -77,7 +77,7 @@ async function CheckoutContents({ searchParams }: { searchParams: PageProps<"/ch
     <div className="grid items-start gap-8 lg:grid-cols-[1fr_380px]">
       <CheckoutForm initial={initial} source={source} />
 
-      <aside className="space-y-5 rounded-2xl bg-muted p-6 lg:sticky lg:top-6">
+      <aside className="space-y-5 rounded-2xl bg-muted p-6 lg:sticky lg:top-[calc(var(--header-h,0px)+1.5rem)]">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold">Your order</h2>
           {!buyNow && <Link href="/cart" className="text-sm font-medium text-brand hover:underline">Edit cart</Link>}
