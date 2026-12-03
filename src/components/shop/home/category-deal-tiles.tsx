@@ -31,7 +31,7 @@ export function CategoryDealTiles({ tiles }: { tiles: CategoryTile[] }) {
 
       <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
         {tiles.map((t, i) => (
-          <Reveal as="li" key={t.slug}>
+          <Reveal as="li" key={t.slug} entrance index={i}>
             <Link
               href={t.maxDiscount > 0 ? `/c/${t.slug}?sort=discount` : `/c/${t.slug}`}
               className={`group relative flex h-full flex-col overflow-hidden rounded-2xl p-4 transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-5 ${tints[i % tints.length]}`}
