@@ -4,9 +4,8 @@ import { BadgeCheck, ShieldCheck } from "lucide-react";
 import { discountPercent, formatPrice } from "@/lib/format";
 import { business } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { stockLabel } from "@/lib/stock-label";
 import { CardAddToCart, QuickView, type CardActionProduct } from "./product-card-actions";
-
-const LOW_STOCK = 5;
 
 // Product card: a grid tile – soft grey card, the photo on a white panel with labels,
 // then brand, title, price (with M.R.P. and % off), stock, warranty and Add To Cart.
@@ -24,7 +23,8 @@ export function ProductCard({
   const off = discountPercent(product.mrp, product.price);
   const href = `/p/${product.slug}`;
   const inStock = product.stock > 0;
-  const lowStock = inStock && product.stock <= LOW_STOCK;
+  const stock = stockLabel(product.stock);
+  const lowStock = stock.tone === "low";
   const warrantyMonths = product.isOriginal ? business.warrantyMonthsOriginal : business.warrantyMonthsCompatible;
   const WarrantyIcon = product.isOriginal ? BadgeCheck : ShieldCheck;
 
@@ -88,8 +88,8 @@ export function ProductCard({
 
         {inStock && (
           <p className="flex items-center gap-1.5 text-xs font-medium">
-            <span aria-hidden className={cn("size-2 rounded-full", lowStock ? "bg-destructive" : "bg-success")} />
-            <span className={lowStock ? "text-destructive" : "text-success"}>{lowStock ? `Only ${product.stock} left` : "In stock"}</span>
+            <span aria-hidden className={cn("size-2 rounded-full", lowStock ? "bg-brand" : "bg-success")} />
+            <span className={lowStock ? "text-brand" : "text-success"}>{lowStock ? stock.text : "In stock"}</span>
           </p>
         )}
 

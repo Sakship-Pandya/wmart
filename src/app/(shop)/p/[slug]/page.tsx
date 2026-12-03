@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BadgeCheck, CircleCheck, Tag } from "lucide-react";
+import { BadgeCheck, CircleCheck, Flame, Tag } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Breadcrumbs } from "@/components/shop/breadcrumbs";
 import { PriceTag } from "@/components/shop/price-tag";
@@ -13,6 +13,7 @@ import { ProductGallery } from "@/components/shop/product/product-gallery";
 import { StickyCartBar } from "@/components/shop/product/sticky-cart-bar";
 import { getProductBySlug, listRelatedProducts } from "@/server/queries/products";
 import { discountPercent } from "@/lib/format";
+import { stockLabel } from "@/lib/stock-label";
 import { productPromo, trustPoints } from "@/lib/site";
 
 // Product page, e.g. /p/hp-hs04-41wh-battery – gallery, price, quantity, Add To Cart / Buy Now,
@@ -53,6 +54,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
   const related = await listRelatedProducts(product);
   const off = discountPercent(product.mrp, product.price);
   const inStock = product.stock > 0;
+  const stock = stockLabel(product.stock);
 
   const specs: [string, string][] = [
     ["Brand", product.brand.name],
@@ -139,8 +141,18 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
             )}
 
             <div className="flex flex-wrap items-center gap-3">
-              <span className={inStock ? "inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-1 text-sm font-medium text-success" : "inline-flex rounded-full bg-destructive/10 px-2.5 py-1 text-sm font-medium text-destructive"}>
-                {inStock ? <><CircleCheck className="size-4" /> {product.stock} in stock</> : "Out of stock"}
+              <span
+                className={
+                  stock.tone === "ok"
+                    ? "inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-1 text-sm font-medium text-success"
+                    : stock.tone === "low"
+                      ? "inline-flex items-center gap-1 rounded-full bg-brand/10 px-2.5 py-1 text-sm font-medium text-brand"
+                      : "inline-flex rounded-full bg-destructive/10 px-2.5 py-1 text-sm font-medium text-destructive"
+                }
+              >
+                {stock.tone === "ok" && <CircleCheck className="size-4" />}
+                {stock.tone === "low" && <Flame className="size-4" />}
+                {stock.text}
               </span>
               {product.partNumbers[0] && (
                 <span className="text-sm text-muted-foreground">

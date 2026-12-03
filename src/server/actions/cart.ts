@@ -43,7 +43,7 @@ async function add(productId: string, quantity: number): Promise<CartActionState
   await writeCartCookie(lines);
 
   return q < wanted
-    ? { status: "success", message: `Only ${product.stock} in stock – your cart now has ${q}.`, at: Date.now() }
+    ? { status: "success", message: `That’s all we have right now – your cart now has ${q}.`, at: Date.now() }
     : { status: "success", message: "Added to cart.", at: Date.now() };
 }
 

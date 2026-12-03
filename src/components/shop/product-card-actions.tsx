@@ -13,6 +13,7 @@ import { useCartQuantities } from "./cart/cart-quantities";
 import { AddToCartForm } from "./cart/add-to-cart-form";
 import { PriceTag } from "./price-tag";
 import { cn } from "@/lib/utils";
+import { stockLabel } from "@/lib/stock-label";
 
 export type CardActionProduct = {
   id: string;
@@ -159,8 +160,8 @@ export function QuickView({ product, className }: { product: CardActionProduct; 
               </Link>
             </DialogTitle>
             <PriceTag mrp={product.mrp} price={product.price} />
-            <p className={cn("text-sm font-medium", product.stock > 0 ? "text-success" : "text-destructive")}>
-              {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
+            <p className={cn("text-sm font-medium", { ok: "text-success", low: "text-brand", out: "text-destructive" }[stockLabel(product.stock).tone])}>
+              {stockLabel(product.stock).text}
             </p>
             {/* relative z-10: above the popup-wide link, so these keep their own action. */}
             <div className="relative z-10 cursor-default">

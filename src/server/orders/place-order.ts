@@ -69,7 +69,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<{ id: string; 
       if (taken.count === 0) {
         throw new CheckoutError(
           p.stock > 0
-            ? `Only ${p.stock} left of "${p.title}". Please lower the quantity in your cart.`
+            ? `We don’t have enough of "${p.title}" for that quantity right now. Please lower it in your cart.`
             : `"${p.title}" just went out of stock. Please remove it from your cart.`,
         );
       }

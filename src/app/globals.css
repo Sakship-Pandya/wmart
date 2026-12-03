@@ -248,3 +248,16 @@
     @apply text-heading;
   }
 }
+
+/* Scroll reveal (components/shop/scroll-reveal.tsx): blocks below the screen wait hidden, then rise and fade in. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal="waiting"] {
+    opacity: 0;
+    translate: 0 2rem;
+  }
+  [data-reveal="revealed"] {
+    transition:
+      opacity 0.7s ease-out,
+      translate 0.7s ease-out;
+  }
+}
