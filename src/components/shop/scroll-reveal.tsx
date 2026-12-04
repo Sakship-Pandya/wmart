@@ -25,6 +25,12 @@ const SHOWN: Keyframe = { opacity: 1, translate: "0 0" };
 
 type State = { hold?: Animation };
 
+/** <Reveal entrance index={i}> keeps its own order and pace (110 ms apart) when revealed by scrolling too. */
+function entranceDelay(el: Element) {
+  const i = Number.parseInt((el as HTMLElement).style.getPropertyValue("--reveal-i"), 10);
+  return Number.isFinite(i) ? i * 110 : undefined;
+}
+
 export function ScrollReveal() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -41,7 +47,7 @@ export function ScrollReveal() {
         state.hold = undefined;
         el.animate([HIDDEN, SHOWN], {
           duration: DURATION_MS,
-          delay: Math.min(n, MAX_STAGGER) * STAGGER_MS,
+          delay: entranceDelay(el) ?? Math.min(n, MAX_STAGGER) * STAGGER_MS,
           easing: "ease-out",
           fill: "backwards",
         });
@@ -59,9 +65,10 @@ export function ScrollReveal() {
         const state: State = {};
         seen.set(el, state);
         // Leave alone: anything already on screen, invisible, fixed to the screen, or holding
-        // something fixed (a translate would make that stick to this block instead of the screen).
+        // something fixed (a translate would make that stick to this block instead of the screen),
+        // or holding entrance cards (they come in one by one themselves; fading the block would hide that).
         const box = el.getBoundingClientRect();
-        if (box.height === 0 || box.top < window.innerHeight || getComputedStyle(el).position === "fixed" || el.querySelector(".fixed")) {
+        if (box.height === 0 || box.top < window.innerHeight || getComputedStyle(el).position === "fixed" || el.querySelector(".fixed, [data-reveal=enter]")) {
           continue;
         }
         // An entrance block (<Reveal entrance>) that starts below the screen waits for the scroll

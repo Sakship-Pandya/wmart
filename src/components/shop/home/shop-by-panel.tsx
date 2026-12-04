@@ -4,6 +4,7 @@ import { useId, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Reveal } from "@/components/shop/reveal";
 
 /** One brand card. `content` (logo + name + count) is rendered on the server. */
 export type ShopByItem = { slug: string; name: string; content: ReactNode };
@@ -22,11 +23,18 @@ export function ShopByPanel({ brands }: { brands: ShopByItem[] }) {
   const id = useId();
   const first = brands.slice(0, FIRST_TILES);
   const rest = brands.slice(FIRST_TILES);
-  const tiles = (list: ShopByItem[]) => (
+  // The first row rises in one card after another (on load, or when scrolled to).
+  const tiles = (list: ShopByItem[], entrance = false) => (
     <div className={TILE_GRID}>
-      {list.map((item) => (
-        <Tile key={item.slug} item={item} />
-      ))}
+      {list.map((item, i) =>
+        entrance ? (
+          <Reveal key={item.slug} entrance index={i} className="grid">
+            <Tile item={item} />
+          </Reveal>
+        ) : (
+          <Tile key={item.slug} item={item} />
+        ),
+      )}
     </div>
   );
 
@@ -51,7 +59,7 @@ export function ShopByPanel({ brands }: { brands: ShopByItem[] }) {
         )}
       </div>
 
-      <div className="mt-4">{brands.length ? tiles(first) : <p className="text-muted-foreground">No brands yet.</p>}</div>
+      <div className="mt-4">{brands.length ? tiles(first, true) : <p className="text-muted-foreground">No brands yet.</p>}</div>
 
       {rest.length > 0 && (
         // Animates the row height from 0 to its natural size, so the panel grows smoothly.
