@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ExternalLink, LogOut, Search } from "lucide-react";
+import { ExternalLink, LogOut } from "lucide-react";
 import type { AdminSession } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { adminNavItems, type AdminNavBadge, type AdminNavHref } from "./admin-nav-links";
-import { openAdminPalette } from "./admin-command-palette";
 
 /** Label that slides out to the right of a rail icon on hover or keyboard focus. */
 function Tip({ children }: { children: React.ReactNode }) {
@@ -27,7 +26,7 @@ const itemClass =
 
 /**
  * Desktop / tablet admin navigation (md and up): a slim strip of icons on the left.
- * Names show on hover; the search button (or Ctrl+K) opens the "jump to" palette.
+ * Names show on hover. Search is the bar above each page (AdminSearchBar).
  * Phones use AdminMobileNav instead.
  */
 export function AdminRail({
@@ -50,13 +49,6 @@ export function AdminRail({
           </span>
           <Tip>WMart admin</Tip>
         </Link>
-
-        <button type="button" onClick={openAdminPalette} aria-label="Search and jump to (Ctrl K)" className={cn(itemClass, "border bg-muted/50 text-muted-foreground hover:text-brand")}>
-          <Search className="size-[18px]" />
-          <Tip>
-            Search <kbd className="ml-1 rounded border border-background/30 px-1 text-[10px]">Ctrl K</kbd>
-          </Tip>
-        </button>
 
         <nav aria-label="Admin" className="flex flex-col items-center gap-[clamp(2px,0.6dvh,6px)]">
           {adminNavItems.map(({ href, label, icon: Icon }) => {

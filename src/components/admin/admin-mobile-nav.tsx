@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { Menu, Search } from "lucide-react";
+import { Menu } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -15,7 +15,6 @@ import {
   AdminSidebarBody,
   type AdminNavCounts,
 } from "./admin-sidebar-body";
-import { openAdminPalette } from "./admin-command-palette";
 
 /**
  * Phone top bar (below md): logo + ☰ button that slides in the same menu as the
@@ -44,14 +43,6 @@ export function AdminMobileNav({
     <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background px-4 md:hidden print:!hidden">
       <AdminLogo />
       <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={openAdminPalette}
-          aria-label="Search and jump to"
-          className="inline-flex size-10 items-center justify-center rounded-xl border hover:bg-muted"
-        >
-          <Search className="size-5" />
-        </button>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger
             aria-label="Open admin menu"
