@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Expand } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { ZoomableImage } from "./zoomable-image";
 
 type Img = { url: string; alt: string | null };
 
@@ -78,9 +79,8 @@ export function ProductGallery({ images, title, badge }: { images: Img[]; title:
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-4xl">
           <DialogTitle className="sr-only">{title}</DialogTitle>
-          <div className="relative aspect-square max-h-[80vh] w-full">
-            <Image src={current.url} alt={current.alt ?? title} fill sizes="90vw" className="object-contain" />
-          </div>
+          {/* Zooms on its own: pinch / scroll / double-click zoom the photo, not the page. key: each photo starts unzoomed. */}
+          <ZoomableImage key={current.url} src={current.url} alt={current.alt ?? title} className="aspect-square max-h-[80vh] w-full" />
           {images.length > 1 && (
             <div className="flex justify-center gap-2">
               {images.map((img, i) => (
