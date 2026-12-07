@@ -11,12 +11,13 @@
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
 
-  /* WMart brand colours – use as bg-brand, text-brand, text-star, bg-sale-badge, ... */
+  /* WMart brand colours – use as bg-brand, text-brand, text-sale, text-star, bg-sale-badge, ... */
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-star: var(--star);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-sale: var(--sale);
   --color-sale-badge: var(--sale-badge);
   --color-heading: var(--heading);
 
@@ -65,6 +66,17 @@
   --animate-wave: wave 1.6s ease-in-out 0.4s 1 both;
   --animate-halo: halo 3.6s ease-out infinite;
   --animate-rise-in: rise-in 700ms ease-out both;
+  /* Header announcement bar: the message list (rendered twice) slides left forever. */
+  --animate-marquee: marquee 45s linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
 
   @keyframes wave {
     0%,
@@ -124,53 +136,55 @@
 }
 
 /*
- * Colours taken from the old wmart.co.in site (see docs/old-site-inventory.md).
- *   primary   = action blue  #1C61E7  (Add To Cart and main buttons)
- *   brand     = WMart orange #F97234  (logo, sale prices, hero buttons, top bar)
- *   star      = yellow       #FBBC34  (ratings, highlights)
+ * "Deal Day" palette (from the Maximize Shopify theme's store colours).
+ *   brand / primary = burnt orange   #C94D00  (logo, top bar, Add To Cart and main buttons)
+ *   sale            = deep crimson   #8C1C2B  (sale prices, % off, "Price drop" labels)
+ *   heading         = warm charcoal  #2C2A28  (headings, text, secondary buttons such as Buy Now)
+ *   star            = amber          #AB7302  (ratings, highlights)
  */
 :root {
   --background: #ffffff;
-  --foreground: #242424;
+  --foreground: #2c2a28;
   --card: #ffffff;
-  --card-foreground: #242424;
+  --card-foreground: #2c2a28;
   --popover: #ffffff;
-  --popover-foreground: #242424;
-  --primary: #1c61e7;
+  --popover-foreground: #2c2a28;
+  --primary: #c94d00;
   --primary-foreground: #ffffff;
-  --secondary: #f7f7f7;
-  --secondary-foreground: #333333;
-  --muted: #f7f7f7;
-  --muted-foreground: #767676;
-  --accent: #f1f1f1;
-  --accent-foreground: #333333;
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: rgba(0, 0, 0, 0.105);
-  --input: rgba(0, 0, 0, 0.12);
-  --ring: #1c61e7;
-  --chart-1: #f97234;
-  --chart-2: #1c61e7;
-  --chart-3: #fbbc34;
-  --chart-4: #459647;
-  --chart-5: #767676;
+  --secondary: #f5f4f2;
+  --secondary-foreground: #2c2a28;
+  --muted: #f5f4f2;
+  --muted-foreground: #6d6966;
+  --accent: #efedea;
+  --accent-foreground: #2c2a28;
+  --destructive: #df3032;
+  --border: #e3e3e6;
+  --input: #d8dbdf;
+  --ring: #c94d00;
+  --chart-1: #c94d00;
+  --chart-2: #8c1c2b;
+  --chart-3: #ab7302;
+  --chart-4: #1e7a3e;
+  --chart-5: #6d6966;
   --radius: 0.75rem;
 
-  --brand: #f97234;
+  --brand: #c94d00;
   --brand-foreground: #ffffff;
-  --star: #fbbc34;
-  --success: #459647;
-  --warning: #e0b252;
-  --sale-badge: #242424;
-  --heading: #242424;
+  --sale: #8c1c2b;
+  --star: #ab7302;
+  --success: #1e7a3e;
+  --warning: #9c6400;
+  --sale-badge: #8c1c2b;
+  --heading: #2c2a28;
 
-  --sidebar: #f7f7f7;
-  --sidebar-foreground: #242424;
-  --sidebar-primary: #1c61e7;
+  --sidebar: #f5f4f2;
+  --sidebar-foreground: #2c2a28;
+  --sidebar-primary: #c94d00;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f1f1f1;
-  --sidebar-accent-foreground: #333333;
-  --sidebar-border: rgba(0, 0, 0, 0.105);
-  --sidebar-ring: #1c61e7;
+  --sidebar-accent: #efedea;
+  --sidebar-accent-foreground: #2c2a28;
+  --sidebar-border: #e3e3e6;
+  --sidebar-ring: #c94d00;
 }
 
 .dark {
@@ -180,7 +194,7 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: #3b7bf0;
+  --primary: #e0651a;
   --primary-foreground: #ffffff;
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
@@ -191,29 +205,30 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: #3b7bf0;
-  --chart-1: #f97234;
-  --chart-2: #3b7bf0;
-  --chart-3: #fbbc34;
-  --chart-4: #459647;
+  --ring: #e0651a;
+  --chart-1: #e0651a;
+  --chart-2: #d0485a;
+  --chart-3: #d9a12e;
+  --chart-4: #3fa463;
   --chart-5: oklch(0.708 0 0);
 
-  --brand: #f97234;
+  --brand: #e0651a;
+  --sale: #f07a88;
   --brand-foreground: #ffffff;
-  --star: #fbbc34;
-  --success: #5cb85f;
-  --warning: #e0b252;
-  --sale-badge: #f1f1f1;
+  --star: #d9a12e;
+  --success: #3fa463;
+  --warning: #d9a12e;
+  --sale-badge: #b8293c;
   --heading: oklch(0.985 0 0);
 
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: #3b7bf0;
+  --sidebar-primary: #e0651a;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: #3b7bf0;
+  --sidebar-ring: #e0651a;
 }
 
 @layer base {
@@ -231,5 +246,20 @@
   h3,
   h4 {
     @apply text-heading;
+  }
+}
+
+/* Entrance (<Reveal entrance>): blocks on screen as the page opens rise in one after another.
+   Scroll-in reveals are done in JS (components/shop/scroll-reveal.tsx). */
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    translate: 0 2.5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal="enter"] {
+    animation: reveal-rise 0.7s ease-out both;
+    animation-delay: calc(var(--reveal-i, 0) * 110ms + 100ms);
   }
 }

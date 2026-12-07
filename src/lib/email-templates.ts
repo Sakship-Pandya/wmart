@@ -7,7 +7,7 @@ import type { EmailMessage } from "@/lib/email";
 // Plain, table-free HTML emails (work in Gmail/Outlook) plus a text version of each.
 // Every value that came from a customer is escaped before it goes into HTML.
 
-const BRAND = "#f97234";
+const BRAND = "#c94d00"; // Deal Day orange (same as the store)
 
 export function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -77,7 +77,7 @@ export function orderConfirmation(o: ConfirmationOrder, trackUrl: string): Email
   const payment = o.paymentMethod === "COD" ? "Cash on Delivery – pay the courier when it arrives" : "Paid online";
   const discountRow =
     o.discount > 0
-      ? `<tr><td style="padding:6px 0;font-size:14px;color:#459647">Discount${o.couponCode ? ` (${escapeHtml(o.couponCode)})` : ""}</td><td style="padding:6px 0;font-size:14px;text-align:right;color:#459647">−${formatPrice(o.discount)}</td></tr>`
+      ? `<tr><td style="padding:6px 0;font-size:14px;color:#1e7a3e">Discount${o.couponCode ? ` (${escapeHtml(o.couponCode)})` : ""}</td><td style="padding:6px 0;font-size:14px;text-align:right;color:#1e7a3e">−${formatPrice(o.discount)}</td></tr>`
       : "";
   const itemRows = o.items
     .map(

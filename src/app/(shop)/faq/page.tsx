@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CircleHelp, Mail, MessageCircle, PackageSearch, Phone } from "lucide-react";
 import { Breadcrumbs } from "@/components/shop/breadcrumbs";
 import { FaqAccordion, type FaqItem } from "@/components/shop/faq/faq-accordion";
-import { Reveal } from "@/components/shop/faq/reveal";
+import { Reveal } from "@/components/shop/reveal";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { business, contact, whatsappUrl } from "@/lib/site";
@@ -106,7 +106,7 @@ export default function FaqPage() {
         <FaqAccordion items={faqs} />
 
         {/* Stays in view beside the questions on large screens. */}
-        <Reveal as="aside" className="space-y-4 rounded-2xl border p-6 lg:sticky lg:top-6">
+        <Reveal as="aside" className="space-y-4 rounded-2xl border p-6 lg:sticky lg:top-[calc(var(--header-h,0px)+1.5rem)]">
           <div>
             <h2 className="text-lg font-bold">Can&apos;t find your answer?</h2>
             <p className="mt-1 text-sm text-muted-foreground">Our team replies quickly, {business.supportHours}.</p>

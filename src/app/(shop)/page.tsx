@@ -1,53 +1,31 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  BadgeIndianRupee,
-  BatteryFull,
-  Boxes,
-  Cable,
-  Keyboard,
-  MessageCircle,
-  Mouse,
-  PlugZap,
-  RotateCcw,
-  ShieldCheck,
-  Truck,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import { ProductGrid, ProductGridSkeleton } from "@/components/shop/product-grid";
 import { NoProducts } from "@/components/shop/no-products";
-import { SearchBar } from "@/components/shop/search-bar";
 import { ProductTabs, type ProductTab } from "@/components/shop/home/product-tabs";
 import { HeroCarousel } from "@/components/shop/home/hero-carousel";
 import { FIRST_TILES, ShopByPanel, TILE_GRID, type ShopByItem } from "@/components/shop/home/shop-by-panel";
+import { CategoryDealTiles } from "@/components/shop/home/category-deal-tiles";
+import { CompatibilityBanner } from "@/components/shop/home/compatibility-banner";
 import { brandLogo } from "@/lib/brand-logos";
 import {
   listBestDeals,
   listBrandsWithProducts,
   listCategoriesWithProducts,
+  listCategoryTiles,
   listHeroDealSlides,
   listLatestProducts,
-  listProductsInCategory,
   type HeroDealSlide,
 } from "@/server/queries/products";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import { business } from "@/lib/site";
 import { discountPercent, formatPrice } from "@/lib/format";
 
 // Home page. Categories, brands, products and the hero deal slides come from the database,
 // so they always match whatever the admin panel / CSV import created.
-
-const trust = [
-  { icon: Truck, title: "Free shipping", text: "On every order, across India" },
-  { icon: BadgeIndianRupee, title: "Cash on Delivery", text: "Or pay online with PayU" },
-  { icon: ShieldCheck, title: "18% GST invoice", text: "With every order" },
-  { icon: RotateCcw, title: `${business.returnWindowDays}-day easy returns`, text: "Replacement within warranty" },
-  { icon: MessageCircle, title: "WhatsApp support", text: "We confirm compatibility" },
-];
 
 export default function HomePage() {
   return (
@@ -56,23 +34,15 @@ export default function HomePage() {
         <HomeHero />
       </Suspense>
 
-      <section aria-label="Why shop with WMart" className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
-        {trust.map((t) => (
-          <div key={t.title} className="flex items-center gap-3 rounded-2xl bg-brand/10 p-4">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-background text-brand">
-              <t.icon className="size-5" />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-sm font-semibold text-heading">{t.title}</span>
-              <span className="block text-xs text-muted-foreground">{t.text}</span>
-            </span>
-          </div>
-        ))}
-      </section>
+      <Suspense fallback={<CategoryTilesSkeleton />}>
+        <HomeCategoryTiles />
+      </Suspense>
 
       <Suspense fallback={<ShopBySkeleton />}>
         <ShopBy />
       </Suspense>
+
+      <CompatibilityBanner />
 
       <section className="space-y-5">
         <h2 className="text-2xl font-bold">Products</h2>
@@ -113,9 +83,6 @@ function WelcomeSlide({ buttons }: { buttons: React.ReactNode }) {
         <p className="text-sm text-background/75 sm:text-base">
           For HP, Dell, Lenovo, Asus, Acer, Apple and more – with GST invoice, Cash on Delivery and free shipping across India.
         </p>
-        <div className="max-w-lg text-heading">
-          <SearchBar />
-        </div>
         {buttons}
       </div>
     </div>
@@ -201,6 +168,24 @@ function HeroButtons({ top }: { top: { name: string; slug: string }[] }) {
 }
 
 
+/** "Deals by category" tiles (live discounts and prices per category). */
+async function HomeCategoryTiles() {
+  return <CategoryDealTiles tiles={await listCategoryTiles(10)} />;
+}
+
+function CategoryTilesSkeleton() {
+  return (
+    <div className="space-y-5">
+      <Skeleton className="h-8 w-56" />
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
+        {Array.from({ length: 5 }, (_, i) => (
+          <Skeleton key={i} className="h-56 rounded-2xl sm:h-64" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ShopBySkeleton() {
   const row = (
     <div className={TILE_GRID}>
@@ -211,48 +196,19 @@ function ShopBySkeleton() {
   );
   return (
     <div className="space-y-5 rounded-3xl border bg-muted/40 p-4 sm:p-7">
-      <Skeleton className="h-7 w-48" />
-      {row}
       <Skeleton className="h-7 w-40" />
       {row}
     </div>
   );
 }
 
-const categoryIcons: Record<string, LucideIcon> = {
-  "laptop-batteries": BatteryFull,
-  "laptop-adapters": PlugZap,
-  "power-cables": Cable,
-  "laptop-keyboards": Keyboard,
-  accessories: Mouse,
-};
-
 function countLabel(n: number) {
   return `${n} ${n === 1 ? "product" : "products"}`;
 }
 
 async function ShopBy() {
-  const [categories, brands] = await Promise.all([listCategoriesWithProducts(50), listBrandsWithProducts(100)]);
-
-  // Card contents only – the panel wraps each one in a selectable button.
-  const categoryItems: ShopByItem[] = categories.map((c) => {
-    const Icon = categoryIcons[c.slug] ?? Boxes;
-    return {
-      slug: c.slug,
-      name: c.name,
-      content: (
-      <>
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand transition group-hover:bg-brand group-hover:text-brand-foreground sm:size-11">
-          <Icon className="size-4 sm:size-5" aria-hidden />
-        </span>
-        <span className="min-w-0">
-          <span className="block line-clamp-2 text-sm font-semibold leading-snug text-heading group-hover:text-brand">{c.name}</span>
-          <span className="block text-xs text-muted-foreground">{countLabel(c.count)}</span>
-        </span>
-      </>
-      ),
-    };
-  });
+  // Brands only: categories are shown just above as the "Deals by category" tiles.
+  const brands = await listBrandsWithProducts(100);
 
   const brandItems: ShopByItem[] = brands.map((b) => {
     const logo = brandLogo(b.slug);
@@ -288,21 +244,17 @@ async function ShopBy() {
   });
 
   return (
-<ShopByPanel categories={categoryItems} brands={brandItems} />
+<ShopByPanel brands={brandItems} />
   );
 }
 
 async function HomeProductTabs() {
-  const [latest, deals, topCategories] = await Promise.all([listLatestProducts(8), listBestDeals(8), listCategoriesWithProducts(2)]);
+  // Categories already have their own tiles and menus, so the tabs are just "new" and "deals".
+  const [latest, deals] = await Promise.all([listLatestProducts(8), listBestDeals(8)]);
   if (latest.length === 0) {
     return <NoProducts title="No products yet" message="Products added in the admin panel or imported from a CSV will appear here." />;
   }
-  const perCategory = await Promise.all(topCategories.map((c) => listProductsInCategory(c.slug, 8)));
-
   const tabs: ProductTab[] = [{ id: "new", label: "New arrivals", content: <ProductGrid products={latest} />, href: "/shop?sort=latest" }];
   if (deals.length > 0) tabs.push({ id: "deals", label: "Best deals", content: <ProductGrid products={deals} />, href: "/shop?sort=discount" });
-  topCategories.forEach((c, i) => {
-    if (perCategory[i].length > 0) tabs.push({ id: c.slug, label: c.name, content: <ProductGrid products={perCategory[i]} />, href: `/c/${c.slug}` });
-  });
   return <ProductTabs tabs={tabs} />;
 }

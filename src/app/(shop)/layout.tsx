@@ -4,6 +4,7 @@ import { Footer } from "@/components/shop/footer";
 import { WhatsAppButton } from "@/components/shop/whatsapp-button";
 import { TabSessionGuard } from "@/components/shop/tab-session-guard";
 import { CartQuantitiesProvider } from "@/components/shop/cart/cart-quantities";
+import { ScrollReveal } from "@/components/shop/scroll-reveal";
 
 // Layout for every customer-facing page (store-UI developer).
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
@@ -16,6 +17,8 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
       {/* Space so the phone bottom bar never covers the end of the footer. */}
       <div className="h-14 lg:hidden" aria-hidden />
       <WhatsAppButton />
+      {/* Blocks rise and fade in as they scroll into view, on every page. */}
+      <ScrollReveal />
       {/* Suspense: the guard reads the URL (usePathname), which needs a boundary under Cache Components. */}
       <Suspense fallback={null}>
         <TabSessionGuard />

@@ -157,6 +157,50 @@ export async function listHeroDealSlides(take = 4): Promise<HeroDealSlide[]> {
   return slides.sort((a, b) => b.onSale - a.onSale).slice(0, take);
 }
 
+export type CategoryTile = {
+  name: string;
+  slug: string;
+  count: number; // active products
+  maxDiscount: number; // percent, biggest real discount among in-stock products (0 = none)
+  fromPrice: number; // paise, cheapest in-stock product
+  image: { url: string; alt: string | null } | null; // photo of the best deal (or any product)
+};
+
+/**
+ * Home page "Deals by category" tiles: every category with in-stock products, its biggest
+ * real discount (MRP vs price), lowest price and a product photo. Largest categories first.
+ */
+export async function listCategoryTiles(take = 10): Promise<CategoryTile[]> {
+  await connection();
+  const rows = await db.product.findMany({
+    where: { isActive: true, stock: { gt: 0 } },
+    select: {
+      price: true,
+      mrp: true,
+      category: { select: { name: true, slug: true } },
+      images: { select: { url: true, alt: true }, orderBy: { position: "asc" }, take: 1 },
+    },
+  });
+  const pct = (p: { mrp: number; price: number }) => (p.mrp > p.price ? (p.mrp - p.price) / p.mrp : 0);
+  const byCategory = new Map<string, typeof rows>();
+  for (const r of rows) byCategory.set(r.category.slug, [...(byCategory.get(r.category.slug) ?? []), r]);
+
+  const tiles: CategoryTile[] = [];
+  for (const items of byCategory.values()) {
+    const sorted = [...items].sort((a, b) => pct(b) - pct(a));
+    const pic = sorted.find((p) => p.images[0])?.images[0] ?? null;
+    tiles.push({
+      name: items[0].category.name,
+      slug: items[0].category.slug,
+      count: items.length,
+      maxDiscount: Math.floor(pct(sorted[0]) * 100),
+      fromPrice: Math.min(...items.map((p) => p.price)),
+      image: pic,
+    });
+  }
+  return tiles.sort((a, b) => b.count - a.count).slice(0, take);
+}
+
 /** Top products of one category – used for the home page category rows. */
 export async function listProductsInCategory(categorySlug: string, take = 8) {
   await connection();
@@ -185,4 +229,31 @@ export async function quickSearch(query: string, take = 6) {
     orderBy: [{ stock: "desc" }, { createdAt: "desc" }],
     take,
   });
+}
+
+export type NavCategory = { name: string; slug: string; count: number; brands: { name: string; slug: string; count: number }[] };
+
+/**
+ * Header nav row: categories with products (largest first), each with the brands it has
+ * (most products first) – for the "Laptop Batteries ▾ → Dell, HP…" drop-downs.
+ */
+export async function listNavCategories(take = 6): Promise<NavCategory[]> {
+  await connection();
+  const rows = await db.product.findMany({
+    where: { isActive: true },
+    select: { category: { select: { name: true, slug: true } }, brand: { select: { name: true, slug: true } } },
+  });
+  const map = new Map<string, NavCategory & { brandMap: Map<string, { name: string; slug: string; count: number }> }>();
+  for (const r of rows) {
+    const c = map.get(r.category.slug) ?? { ...r.category, count: 0, brands: [], brandMap: new Map() };
+    c.count++;
+    const b = c.brandMap.get(r.brand.slug) ?? { ...r.brand, count: 0 };
+    b.count++;
+    c.brandMap.set(r.brand.slug, b);
+    map.set(r.category.slug, c);
+  }
+  return [...map.values()]
+    .sort((a, b) => b.count - a.count)
+    .slice(0, take)
+    .map(({ brandMap, ...c }) => ({ ...c, brands: [...brandMap.values()].sort((a, b) => b.count - a.count) }));
 }

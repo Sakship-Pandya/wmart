@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Reveal } from "./reveal";
+import { Reveal } from "@/components/shop/reveal";
 
 export type FaqItem = { q: string; a: React.ReactNode };
 

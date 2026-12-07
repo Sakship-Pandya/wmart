@@ -1,20 +1,27 @@
 import { cache, Suspense } from "react";
 import Link from "next/link";
-import { BadgePercent, LayoutGrid, Menu, User } from "lucide-react";
+import { User } from "lucide-react";
 import { getCartCount } from "@/server/queries/cart";
-import { listBrandsWithProducts, listCategoriesWithProducts } from "@/server/queries/products";
-import { CategoriesMenu } from "./header/categories-menu";
+import { listBrandsWithProducts, listCategoriesWithProducts, listNavCategories } from "@/server/queries/products";
 import { LiveSearch } from "./header/live-search";
 import { MiniCart } from "./header/mini-cart";
 import { MobileNav } from "./header/mobile-nav";
+import { AnnouncementBar } from "./header/announcement-bar";
+import { HelpBar } from "./header/help-bar";
+import { NavMenus } from "./header/nav-menus";
+import { StickyHeader } from "./header/sticky-header";
 
-// Header like the old site: top bar with links, logo, Categories menu, live search,
-// Discounts, account and mini-cart; on phones a menu button and a bottom bar.
+// Header (layout borrowed from the Maximize theme):
+//   1. scrolling announcement bar
+//   2. sticky block: logo, search (with voice input), account, mini-cart;
+//      desktop menu row: Today's deals, a brand drop-down per category, Brands, New arrivals
+//   3. help row: Returns, FAQs, Track Order, Help & Support, phone, email, WhatsApp (desktop)
+// On phones: logo, mini-cart and full-width search; menu, shop, deals and account live in the bottom bar.
 
 /** Categories and brands that have products – loaded once per request even though two menus use them. */
 const getMenuData = cache(async () => {
-  const [categories, brands] = await Promise.all([listCategoriesWithProducts(20), listBrandsWithProducts(30)]);
-  return { categories, brands };
+  const [categories, brands, navCategories] = await Promise.all([listCategoriesWithProducts(20), listBrandsWithProducts(30), listNavCategories(8)]);
+  return { categories, brands, navCategories };
 });
 
 /** Orange bubble with the number of items in the cart (reads the cart cookie on each request). */
@@ -32,86 +39,64 @@ async function CartCount() {
   );
 }
 
-async function DesktopCategories() {
-  const { categories, brands } = await getMenuData();
-  return <CategoriesMenu categories={categories} brands={brands} />;
+async function DesktopNav() {
+  const { navCategories, brands } = await getMenuData();
+  return <NavMenus categories={navCategories} brands={brands} />;
 }
 
 async function PhoneMenu() {
   const { categories, brands } = await getMenuData();
-  return (
-    <MobileNav
-      categories={categories}
-      brands={brands}
-      cartCount={
-        <Suspense fallback={null}>
-          <CartCount />
-        </Suspense>
-      }
-    />
-  );
+  return <MobileNav categories={categories} brands={brands} />;
 }
 
 export function Header() {
   return (
-    <header className="border-b bg-background">
-      <div className="bg-brand text-brand-foreground">
-        <div className="mx-auto flex max-w-7xl items-center justify-center gap-6 px-4 py-1.5 text-xs font-medium sm:justify-between">
-          <p className="uppercase tracking-wide">Free shipping on all orders · Cash on Delivery</p>
-          <nav aria-label="Help" className="hidden gap-5 sm:flex">
-            <Link href="/track-order" className="hover:underline">Shipment Tracking</Link>
-            <Link href="/contact" className="hover:underline">Contact Us</Link>
-          </nav>
-        </div>
-      </div>
+    <>
+      <AnnouncementBar />
 
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 lg:gap-4 lg:py-4">
-        <Suspense fallback={<span className="flex size-10 items-center justify-center lg:hidden"><Menu className="size-5" /></span>}>
-          <PhoneMenu />
-        </Suspense>
-
-        <Link href="/" className="mr-auto text-[32px] sm:text-[35px] font-black tracking-tight leading-none text-heading lg:mr-0" aria-label="WMart home">
-          W<span className="text-brand">Mart</span>
-        </Link>
-
-        <div className="hidden lg:block">
-          <Suspense
-            fallback={
-              <span className="inline-flex h-9.5 items-center gap-1.5 rounded-full border-2 border-brand px-4 text-sm font-semibold text-brand">
-                <LayoutGrid className="size-3.5" /> Categories
-              </span>
-            }
-          >
-            <DesktopCategories />
+      <StickyHeader>
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 lg:gap-6 lg:py-3.5">
+          {/* Phones/tablets: bottom bar + slide-in menu (no extra menu button up here). */}
+          <Suspense fallback={null}>
+            <PhoneMenu />
           </Suspense>
+
+          <Link href="/" className="mr-auto text-[32px] font-black leading-none tracking-tight text-heading sm:text-[35px] lg:mr-0" aria-label="WMart home">
+            W<span className="text-brand">Mart</span>
+          </Link>
+
+          <div className="hidden flex-1 lg:block">
+            <LiveSearch />
+          </div>
+
+          <Link href="/account" aria-label="My account" className="hidden size-11 items-center justify-center rounded-full border transition hover:border-brand hover:text-brand lg:flex">
+            <User className="size-5" />
+          </Link>
+
+          <MiniCart
+            count={
+              <Suspense fallback={<span className="sr-only">Cart</span>}>
+                <CartCount />
+              </Suspense>
+            }
+          />
         </div>
 
-        <LiveSearch className="hidden flex-1 lg:block" />
+        {/* Desktop menu row: every category (with its brands) is already a drop-down here,
+            so there's no separate "Categories" button. */}
+        <nav aria-label="Main" className="mx-auto hidden max-w-7xl items-center px-2 pb-2 lg:flex">
+          <Suspense fallback={<span className="h-10" />}>
+            <DesktopNav />
+          </Suspense>
+        </nav>
 
-        <Link
-          href="/shop?sort=discount"
-          className="hidden h-9.5 items-center gap-1.5 rounded-full border-2 border-brand px-4 text-sm font-semibold text-brand transition hover:bg-brand hover:text-brand-foreground lg:inline-flex"
-        >
-          <BadgePercent className="size-3.5" /> Discounts
-        </Link>
+        {/* Phones and tablets: full-width search under the logo */}
+        <div className="px-4 pb-3 lg:hidden">
+          <LiveSearch />
+        </div>
+      </StickyHeader>
 
-        <Link href="/account" aria-label="My account" className="hidden size-11 items-center justify-center rounded-full border transition hover:border-brand hover:text-brand sm:flex">
-          <User className="size-5" />
-        </Link>
-
-        <MiniCart
-          count={
-            <Suspense fallback={<span className="sr-only">Cart</span>}>
-              <CartCount />
-            </Suspense>
-          }
-        />
-      </div>
-
-      {/* Phones and tablets: full-width search under the logo */}
-      <div className="px-4 pb-3 lg:hidden">
-        <LiveSearch />
-      </div>
-    </header>
+      <HelpBar />
+    </>
   );
 }

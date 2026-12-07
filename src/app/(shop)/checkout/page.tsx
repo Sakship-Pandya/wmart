@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
@@ -39,17 +40,21 @@ export default function CheckoutPage({ searchParams }: PageProps<"/checkout">) {
 async function CheckoutContents({ searchParams }: { searchParams: PageProps<"/checkout">["searchParams"] }) {
   const source = checkoutSourceFrom((await searchParams).buy);
   const buyNow = source === "buy-now";
-  const [cart, customer] = await Promise.all([getCart(source), getCurrentCustomer()]);
-  const saved = customer ? await getCustomerAddresses(customer.id) : [];
-  // Signed-in customers start with their email and can pick any saved address (My account → Addresses).
-  const initial = customer
-    ? {
-        email: customer.email,
-        addresses: saved,
-        billingId: saved.find((a) => a.type === "BILLING")?.id,
-        contact: { fullName: [customer.firstName, customer.lastName].filter(Boolean).join(" "), phone: customer.phone ?? "" },
-      }
-    : undefined;
+  // Orders need an account: signed-out shoppers log in or register first, then come back here
+  // (the cart and any Buy Now product are kept in cookies, so nothing is lost on the way).
+  const customer = await getCurrentCustomer();
+  if (!customer) {
+    const back = buyNow ? "/checkout?buy=now" : "/checkout";
+    redirect(`/login?reason=checkout&next=${encodeURIComponent(back)}`);
+  }
+  const [cart, saved] = await Promise.all([getCart(source), getCustomerAddresses(customer.id)]);
+  // Start with the customer's email; they can pick any saved address (My account → Addresses).
+  const initial = {
+    email: customer.email,
+    addresses: saved,
+    billingId: saved.find((a) => a.type === "BILLING")?.id,
+    contact: { fullName: [customer.firstName, customer.lastName].filter(Boolean).join(" "), phone: customer.phone ?? "" },
+  };
 
   if (cart.lines.length === 0) {
     return (
@@ -72,7 +77,7 @@ async function CheckoutContents({ searchParams }: { searchParams: PageProps<"/ch
     <div className="grid items-start gap-8 lg:grid-cols-[1fr_380px]">
       <CheckoutForm initial={initial} source={source} />
 
-      <aside className="space-y-5 rounded-2xl bg-muted p-6 lg:sticky lg:top-6">
+      <aside className="space-y-5 rounded-2xl bg-muted p-6 lg:sticky lg:top-[calc(var(--header-h,0px)+1.5rem)]">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold">Your order</h2>
           {!buyNow && <Link href="/cart" className="text-sm font-medium text-brand hover:underline">Edit cart</Link>}

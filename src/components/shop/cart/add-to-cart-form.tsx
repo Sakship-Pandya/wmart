@@ -65,7 +65,8 @@ export function AddToCartForm({
         formAction={buyAction}
         disabled={busy}
         className={cn(
-          "h-10 rounded-full bg-brand px-6 text-base font-semibold text-brand-foreground hover:bg-brand/85",
+          // Deal Day secondary button (charcoal), so Buy Now stands apart from the orange Add To Cart.
+          "h-10 rounded-full bg-heading px-6 text-base font-semibold text-background hover:bg-heading/85",
           layout === "stacked" ? "w-full" : "flex-1 sm:flex-none",
         )}
       >

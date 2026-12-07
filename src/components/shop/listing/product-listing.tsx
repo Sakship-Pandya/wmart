@@ -51,7 +51,7 @@ export async function ProductListing({
               taller than the screen (overscroll-contain: reaching its end doesn't scroll the page).
               The scroll box also clips sideways, so -ml-2/pl-2 and py-1 give checkboxes, focus rings and
               the price slider's handles room without moving the filters out of line with the page. */}
-          <div className="sticky top-4 -ml-2 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain py-1 pr-3 pl-2 [scrollbar-gutter:stable] [scrollbar-width:thin]">
+          <div className="sticky top-[calc(var(--header-h,0px)+1rem)] -ml-2 max-h-[calc(100dvh-var(--header-h,0px)-2rem)] overflow-y-auto overscroll-contain py-1 pr-3 pl-2 [scrollbar-gutter:stable] [scrollbar-width:thin]">
             <ListingFilters pathname={pathname} query={keep} {...filters} />
           </div>
         </aside>
