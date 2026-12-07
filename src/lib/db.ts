@@ -5,7 +5,8 @@ import { PrismaClient } from "@/generated/prisma/client";
 // One Prisma client and one pg Pool for the whole app. In development, Next.js reloads
 // modules on every change, so both are kept on globalThis to avoid exhausting the connection pool.
 //
-// The kept client is replaced when DATABASE_URL changes. After a schema change, restart the dev server.
+// The kept client is replaced when DATABASE_URL changes. After a schema change (`prisma generate`),
+// restart the dev server so the new client is used.
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;
   pgPool?: Pool;
@@ -27,10 +28,11 @@ function createClient(connectionString: string | undefined) {
 
 function getClient(): PrismaClient {
   const connectionString = getConnectionString();
-  if (process.env.NODE_ENV === "production") return createClient(connectionString).client;
 
-  // In development, reuse the existing client as long as DATABASE_URL hasn't changed.
-  // After `prisma generate` (schema change), restart `npm run dev` so the new client is used.
+  // Reuse the one client (and its connection pool) as long as DATABASE_URL hasn't changed.
+  // This must hold in production too: `db` is a Proxy, so getClient() runs on every
+  // `db.x` access – creating a client here each time opened a new pool (a fresh ~2 s
+  // connection to the database) per query and never closed it.
   if (globalForPrisma.prisma && globalForPrisma.prismaUrl === connectionString) {
     return globalForPrisma.prisma;
   }
