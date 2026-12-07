@@ -65,7 +65,7 @@ export async function GET(request: Request) {
       name: r.name,
       email: r.email,
       phone: r.phone ?? "",
-      account: r.hasAccount ? "Registered" : "Guest checkout",
+      account: r.hasAccount ? "Registered" : "No login",
       joined_ist: formatDateTimeIST(r.createdAt),
       orders: r.orderCount,
       total_spent: rupees(r.totalSpent),

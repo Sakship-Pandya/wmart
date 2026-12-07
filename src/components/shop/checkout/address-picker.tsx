@@ -74,7 +74,7 @@ export function AddressPicker({
       </div>
 
       {addresses.length > visible.length && (
-        <button type="button" onClick={() => setShowAll(true)} className="text-sm font-medium text-brand hover:underline">
+        <button type="button" onClick={() => setShowAll(true)} className="text-sm font-medium text-brand">
           Show all {addresses.length} saved addresses
         </button>
       )}

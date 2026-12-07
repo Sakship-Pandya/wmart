@@ -22,7 +22,7 @@ export function AccountHeading() {
   return (
     <div className="space-y-3">
       <Breadcrumbs items={crumbs} />
-      <h1 className="text-3xl font-bold">{active.segment === null ? "My account" : active.label}</h1>
+      <h1 className="text-4xl font-bold">{active.segment === null ? "My account" : active.label}</h1>
     </div>
   );
 }

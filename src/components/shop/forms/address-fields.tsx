@@ -1,10 +1,8 @@
 "use client";
 
 import { Field, TextInput, firstError } from "@/components/shop/auth/form-parts";
+import { ThemedSelect } from "@/components/ui/themed-select";
 import { indianStates, type FormState } from "@/lib/validation/forms";
-import { cn } from "@/lib/utils";
-
-const focusRing = "focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/20";
 
 /**
  * Indian address fields (name, mobile, address lines, city, pincode, state), named "<prefix>.<field>".
@@ -44,20 +42,17 @@ export function AddressFields({
         <TextInput id={id("pincode")} name={`${prefix}.pincode`} inputMode="numeric" autoComplete={`${ac} postal-code`} maxLength={6} defaultValue={val("pincode")} invalid={!!err("pincode")} />
       </Field>
       <Field id={id("state")} label="State" error={err("state")} className="sm:col-span-2">
-        <select
+        <ThemedSelect
+          size="pill"
           id={id("state")}
           name={`${prefix}.state`}
-          autoComplete={`${ac} address-level1`}
           defaultValue={val("state") ?? ""}
-          aria-invalid={!!err("state") || undefined}
+          placeholder="Choose a state"
+          aria-invalid={!!err("state")}
           aria-describedby={err("state") ? `${id("state")}-error` : undefined}
-          className={cn("h-10 w-full rounded-full border border-input bg-transparent px-4 text-sm outline-none aria-invalid:border-destructive", focusRing)}
-        >
-          <option value="" disabled>Choose a state</option>
-          {indianStates.map((s) => (
-            <option key={s} value={s}>{s}</option>
-          ))}
-        </select>
+          className="aria-invalid:border-destructive"
+          options={indianStates.map((s) => ({ value: s, label: s }))}
+        />
       </Field>
     </div>
   );

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { ExternalLink, LogOut } from "lucide-react";
 import type { AdminSession } from "@/lib/auth";
 import { cn } from "@/lib/utils";
-import { adminNavItems, type AdminNavBadge, type AdminNavHref } from "./admin-nav-links";
+import { adminNavItems, isNavActive, type AdminNavBadge, type AdminNavHref } from "./admin-nav-links";
 
 /** Label that slides out to the right of a rail icon on hover or keyboard focus. */
 function Tip({ children }: { children: React.ReactNode }) {
@@ -52,7 +52,7 @@ export function AdminRail({
 
         <nav aria-label="Admin" className="flex flex-col items-center gap-[clamp(2px,0.6dvh,6px)]">
           {adminNavItems.map(({ href, label, icon: Icon }) => {
-            const active = href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
+            const active = isNavActive(href, pathname);
             const badge = badges[href];
             const count = badge && badge.value > 0 ? badge : undefined;
             return (

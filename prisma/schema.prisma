@@ -16,17 +16,28 @@ datasource db {
 }
 
 model Brand {
-  id       String    @id @default(cuid())
-  name     String    @unique
-  slug     String    @unique
-  products Product[]
+  id             String    @id @default(cuid())
+  name           String    @unique
+  slug           String    @unique
+  // Search engines: title and summary for /brand/<slug> (empty = generated from the name).
+  seoTitle       String?
+  seoDescription String?
+  products       Product[]
 }
 
 model Category {
-  id       String    @id @default(cuid())
-  name     String
-  slug     String    @unique
-  products Product[]
+  id             String    @id @default(cuid())
+  name           String
+  slug           String    @unique
+  // Search engines: title and summary for /c/<slug> (empty = generated from the name).
+  seoTitle       String?
+  seoDescription String?
+  // Filled in on new products in this category (the product can still change them).
+  hsnCode        String?
+  gstRate        Int?
+  // Order in the store menu and category lists (lower first, then by name).
+  position       Int       @default(0)
+  products       Product[]
 }
 
 model Product {

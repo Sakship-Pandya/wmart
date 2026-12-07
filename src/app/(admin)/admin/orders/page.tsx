@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ClickableRow } from "@/components/admin/shared/clickable-row";
 import { ListFilters } from "@/components/admin/shared/list-filters";
 import { ListPagination } from "@/components/admin/shared/list-pagination";
 import { StatusPill } from "@/components/admin/shared/status-pill";
@@ -32,7 +33,7 @@ export default function AdminOrdersPage({ searchParams }: { searchParams: Search
         <div>
           <div className="flex items-center gap-2">
             <ShoppingBag className="size-6 text-brand" />
-            <h1 className="text-2xl font-bold tracking-tight">Orders</h1>
+            <h1 className="text-3xl font-bold tracking-tight">Orders</h1>
           </div>
           <p className="text-sm text-muted-foreground">
             Confirm, pack and ship orders, record Delhivery AWB numbers and payments.
@@ -87,7 +88,6 @@ async function OrdersContent({ searchParams }: { searchParams: SearchParams }) {
 
       <ListFilters
         placeholder="Search by order no. (WM10234), name, email, phone, AWB or invoice no."
-        keep={["status"]}
         selects={[
           {
             param: "method",
@@ -128,9 +128,9 @@ async function OrdersContent({ searchParams }: { searchParams: SearchParams }) {
               </TableRow>
             ) : (
               data.orders.map((o) => (
-                <TableRow key={o.id} className="group">
+                <ClickableRow key={o.id} href={`/admin/orders/${o.id}`} className="group">
                   <TableCell className="whitespace-normal">
-                    <Link href={`/admin/orders/${o.id}`} className="font-semibold text-brand hover:underline">
+                    <Link href={`/admin/orders/${o.id}`} className="font-semibold text-brand">
                       {formatOrderNumber(o.orderNumber)}
                     </Link>
                     <p className="text-xs text-muted-foreground">
@@ -143,7 +143,7 @@ async function OrdersContent({ searchParams }: { searchParams: SearchParams }) {
                     <p className="max-w-[14rem] font-medium [overflow-wrap:anywhere]">{o.customerName}</p>
                     <p className="text-xs text-muted-foreground">
                       {o.city}
-                      {!o.customerId && " · Guest"}
+                      {!o.customerId && " · No login"}
                     </p>
                   </TableCell>
                   <TableCell className="hidden lg:table-cell">
@@ -173,7 +173,7 @@ async function OrdersContent({ searchParams }: { searchParams: SearchParams }) {
                       </span>
                     </div>
                   </TableCell>
-                </TableRow>
+                </ClickableRow>
               ))
             )}
           </TableBody>

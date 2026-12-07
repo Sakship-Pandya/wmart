@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Users } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ClickableRow } from "@/components/admin/shared/clickable-row";
 import { ListFilters } from "@/components/admin/shared/list-filters";
 import { ListPagination } from "@/components/admin/shared/list-pagination";
 import { StatusPill } from "@/components/admin/shared/status-pill";
@@ -22,7 +23,7 @@ export default function AdminCustomersPage({ searchParams }: { searchParams: Sea
         <div>
           <div className="flex items-center gap-2">
             <Users className="size-6 text-brand" />
-            <h1 className="text-2xl font-bold tracking-tight">Customers</h1>
+            <h1 className="text-3xl font-bold tracking-tight">Customers</h1>
           </div>
           <p className="text-sm text-muted-foreground">Everyone who has an account or has placed an order.</p>
         </div>
@@ -90,9 +91,9 @@ async function CustomersContent({ searchParams }: { searchParams: SearchParams }
               </TableRow>
             ) : (
               data.customers.map((c) => (
-                <TableRow key={c.id}>
+                <ClickableRow key={c.id} href={`/admin/customers/${c.id}`}>
                   <TableCell className="whitespace-normal">
-                    <Link href={`/admin/customers/${c.id}`} className="block max-w-[16rem] font-medium text-brand hover:underline [overflow-wrap:anywhere]">
+                    <Link href={`/admin/customers/${c.id}`} className="block max-w-[16rem] font-medium text-brand [overflow-wrap:anywhere]">
                       {c.name}
                     </Link>
                     <p className="max-w-[16rem] text-xs text-muted-foreground [overflow-wrap:anywhere]">{c.email}</p>
@@ -114,9 +115,9 @@ async function CustomersContent({ searchParams }: { searchParams: SearchParams }
                   </TableCell>
                   <TableCell className="hidden whitespace-nowrap text-xs xl:table-cell">
                     <span className="text-muted-foreground">{formatDateIST(c.createdAt)}</span>
-                    {!c.hasAccount && <StatusPill tone="neutral" label="Guest" className="ml-1.5" />}
+                    {!c.hasAccount && <StatusPill tone="neutral" label="No login" className="ml-1.5" />}
                   </TableCell>
-                </TableRow>
+                </ClickableRow>
               ))
             )}
           </TableBody>

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { BackLink } from "@/components/ui/back-link";
 import { AddressForm } from "@/components/shop/forms/address-form";
 import { requireCustomer } from "@/lib/customer-session";
 import { getCustomerAddress } from "@/server/queries/account";
@@ -15,7 +16,10 @@ export default async function EditAddressPage({ params }: PageProps<"/account/ad
 
   return (
     <div className="space-y-5">
-      <h2 className="text-xl font-bold">Edit address</h2>
+      <div className="space-y-3">
+        <BackLink href="/account/addresses">Addresses</BackLink>
+        <h2 className="text-2xl font-bold">Edit address</h2>
+      </div>
       <AddressForm id={saved.id} initial={initial} />
     </div>
   );

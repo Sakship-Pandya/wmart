@@ -28,7 +28,7 @@ export default function TrackOrderPage() {
           footer={
             <>
               Opens Delhivery&apos;s tracking page.{" "}
-              <a href={delhiveryTrackingUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-brand hover:underline">
+              <a href={delhiveryTrackingUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-brand">
                 Track by mobile number
               </a>
             </>
@@ -42,7 +42,7 @@ export default function TrackOrderPage() {
           icon={<PackageSearch className="size-5" />}
           title="Look up your order"
           subtitle="Use the order number and the email or mobile you gave at checkout."
-          footer="Your order number starts with WM, e.g. WM10234."
+          footer="Your order number starts with WM."
         >
           <OrderLookupForm />
         </TrackCard>
@@ -50,10 +50,10 @@ export default function TrackOrderPage() {
 
       <p className="text-sm text-muted-foreground">
         Can&apos;t find your tracking number?{" "}
-        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-brand hover:underline">
+        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-brand">
           Ask us on WhatsApp
         </a>{" "}
-        or see your orders in <Link href="/account/orders" className="font-medium text-brand hover:underline">My account</Link>.
+        or see your orders in <Link href="/account/orders" className="font-medium text-brand">My account</Link>.
       </p>
     </div>
   );
@@ -80,7 +80,7 @@ function TrackCard({
       <div className="mb-5 flex items-start gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">{icon}</span>
         <div>
-          <h2 id={id} className="text-xl font-bold text-heading">
+          <h2 id={id} className="text-2xl font-bold text-heading">
             {title}
           </h2>
           <p className="text-sm text-muted-foreground">{subtitle}</p>

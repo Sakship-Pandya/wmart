@@ -1,9 +1,11 @@
 "use client";
 
 import { useTransition } from "react";
+import { ThemedSelect } from "@/components/ui/themed-select";
+import { searchFieldBox, searchFieldButton, searchFieldIcon, searchFieldInput } from "@/components/admin/shared/search-field";
+import { cn } from "@/lib/utils";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { Search, X, Filter } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { Search, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface FilterOption {
@@ -29,13 +31,6 @@ export function ProductFilters({ brands, categories }: ProductFiltersProps) {
   const currentStatus = searchParams.get("status") ?? "all";
   const currentSort = searchParams.get("sort") ?? "newest";
 
-  const hasFilters = Boolean(
-    currentQ ||
-    currentBrand ||
-    currentCategory ||
-    (currentStatus && currentStatus !== "all") ||
-    (currentSort && currentSort !== "newest")
-  );
 
   function updateFilter(updates: Record<string, string | null>) {
     const params = new URLSearchParams(searchParams.toString());
@@ -65,49 +60,32 @@ export function ProductFilters({ brands, categories }: ProductFiltersProps) {
     updateFilter({ q });
   }
 
-  function handleClearAll() {
-    startTransition(() => {
-      router.push(pathname);
-    });
-  }
 
   return (
     <div className="space-y-3 rounded-lg border bg-card p-4 shadow-xs">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         {/* Search Bar */}
-        <form onSubmit={handleSearchSubmit} className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
+        <form onSubmit={handleSearchSubmit} className={cn(searchFieldBox, "flex-1")}>
+          <Search className={searchFieldIcon} aria-hidden />
+          <input
+            type="search"
             name="q"
             defaultValue={currentQ}
             placeholder="Search by title, part number (e.g. HS04), or laptop model..."
-            className="pl-9 pr-16"
+            aria-label="Search products"
+            className={searchFieldInput}
           />
           <Button
             type="submit"
             size="sm"
             variant="ghost"
             disabled={isPending}
-            className="absolute right-1 top-1/2 -translate-y-1/2 h-7 px-2.5 text-xs"
+            className={searchFieldButton}
           >
             Search
           </Button>
         </form>
 
-        {/* Clear Filters Button */}
-        {hasFilters && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={handleClearAll}
-            disabled={isPending}
-            className="h-9 gap-1 text-muted-foreground hover:text-foreground self-start md:self-auto"
-          >
-            <X className="size-4" />
-            Clear filters
-          </Button>
-        )}
       </div>
 
       {/* Filter Dropdowns */}
@@ -118,68 +96,62 @@ export function ProductFilters({ brands, categories }: ProductFiltersProps) {
         </div>
 
         {/* Category Filter */}
-        <select
+        <ThemedSelect
+          size="sm"
+          aria-label="Category"
           value={currentCategory}
-          onChange={(e) => updateFilter({ category: e.target.value })}
+          onValueChange={(v) => updateFilter({ category: v })}
           disabled={isPending}
-          className="h-8 rounded-md border border-input bg-background px-2.5 text-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <option value="">All Categories</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.slug}>
-              {c.name}
-            </option>
-          ))}
-        </select>
+          options={[{ value: "", label: "All Categories" }, ...categories.map((c) => ({ value: c.slug, label: c.name }))]}
+        />
 
         {/* Brand Filter */}
-        <select
+        <ThemedSelect
+          size="sm"
+          aria-label="Brand"
           value={currentBrand}
-          onChange={(e) => updateFilter({ brand: e.target.value })}
+          onValueChange={(v) => updateFilter({ brand: v })}
           disabled={isPending}
-          className="h-8 rounded-md border border-input bg-background px-2.5 text-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <option value="">All Brands</option>
-          {brands.map((b) => (
-            <option key={b.id} value={b.slug}>
-              {b.name}
-            </option>
-          ))}
-        </select>
+          options={[{ value: "", label: "All Brands" }, ...brands.map((b) => ({ value: b.slug, label: b.name }))]}
+        />
 
         {/* Stock / Status Filter */}
-        <select
+        <ThemedSelect
+          size="sm"
+          aria-label="Status"
           value={currentStatus}
-          onChange={(e) => updateFilter({ status: e.target.value })}
+          onValueChange={(v) => updateFilter({ status: v })}
           disabled={isPending}
-          className="h-8 rounded-md border border-input bg-background px-2.5 text-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <option value="all">All Statuses</option>
-          <option value="active">Active Only</option>
-          <option value="inactive">Inactive / Draft</option>
-          <option value="in-stock">In Stock</option>
-          <option value="out-of-stock">Out of Stock</option>
-          <option value="low-stock">Low Stock</option>
-          <option value="needs-restock">Needs Restock (low + out)</option>
-        </select>
+          options={[
+            { value: "all", label: "All Statuses" },
+            { value: "active", label: "Active Only" },
+            { value: "inactive", label: "Inactive / Draft" },
+            { value: "in-stock", label: "In Stock" },
+            { value: "out-of-stock", label: "Out of Stock" },
+            { value: "low-stock", label: "Low Stock" },
+            { value: "needs-restock", label: "Needs Restock (low + out)" },
+          ]}
+        />
 
         {/* Sort Filter */}
         <div className="ml-auto flex items-center gap-1.5">
           <span className="text-xs text-muted-foreground hidden sm:inline">Sort by:</span>
-          <select
+          <ThemedSelect
+            size="sm"
+            aria-label="Sort by"
             value={currentSort}
-            onChange={(e) => updateFilter({ sort: e.target.value })}
+            onValueChange={(v) => updateFilter({ sort: v })}
             disabled={isPending}
-            className="h-8 rounded-md border border-input bg-background px-2.5 text-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <option value="newest">Newest Added</option>
-            <option value="oldest">Oldest Added</option>
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
-            <option value="stock-desc">Stock: High to Low</option>
-            <option value="stock-asc">Stock: Low to High</option>
-            <option value="title-asc">Title: A to Z</option>
-          </select>
+            options={[
+              { value: "newest", label: "Newest Added" },
+              { value: "oldest", label: "Oldest Added" },
+              { value: "price-asc", label: "Price: Low to High" },
+              { value: "price-desc", label: "Price: High to Low" },
+              { value: "stock-desc", label: "Stock: High to Low" },
+              { value: "stock-asc", label: "Stock: Low to High" },
+              { value: "title-asc", label: "Title: A to Z" },
+            ]}
+          />
         </div>
       </div>
     </div>

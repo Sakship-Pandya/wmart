@@ -41,7 +41,7 @@ export function ListingFilters({
         <button
           type="button"
           onClick={() => go({ category: undefined, brand: undefined, min: undefined, max: undefined, in_stock: undefined })}
-          className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline"
+          className="inline-flex items-center gap-1 text-sm font-medium text-brand"
         >
           <X className="size-4" /> Clear all filters ({active})
         </button>

@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition, useMemo } from "react";
+import { useEffect, useState, useTransition, useMemo } from "react";
+import { ThemedSelect } from "@/components/ui/themed-select";
+import { BackLink } from "@/components/ui/back-link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
-  ArrowLeft,
   Loader2,
   Plus,
   Trash2,
@@ -26,8 +27,6 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { type ProductFormValues } from "@/lib/validations/product";
 import { createProduct, updateProduct } from "@/server/actions/admin/products";
-import { BrandDialog } from "@/components/admin/brands/brand-dialog";
-import { CategoryDialog } from "@/components/admin/categories/category-dialog";
 import { getCategorySpecConfig } from "@/lib/category-specs";
 
 interface BrandOption {
@@ -38,6 +37,9 @@ interface BrandOption {
 interface CategoryOption {
   id: string;
   name: string;
+  /** Defaults for new products in this category (set on the category's page). */
+  hsnCode?: string | null;
+  gstRate?: number | null;
 }
 
 interface ProductFormProps {
@@ -58,11 +60,15 @@ export function ProductForm({ initialData, brands, categories }: ProductFormProp
 
   const isEditing = Boolean(initialData?.id);
 
-  // Dynamic brand and category options
-  const [brandsList, setBrandsList] = useState(brands);
-  const [categoriesList, setCategoriesList] = useState(categories);
-  const [brandDialogOpen, setBrandDialogOpen] = useState(false);
-  const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
+  // Brand and category options. "New category" / "New brand" open their Add page in a new tab;
+  // coming back to this tab reloads the lists so the new one can be picked straight away.
+  const brandsList = brands;
+  const categoriesList = categories;
+  useEffect(() => {
+    const onFocus = () => router.refresh();
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [router]);
 
   // 1. Classification
   const [categoryId, setCategoryId] = useState(initialData?.categoryId ?? (categories[0]?.id || ""));
@@ -77,7 +83,9 @@ export function ProductForm({ initialData, brands, categories }: ProductFormProp
   const [price, setPrice] = useState<string>(initialData?.price ? initialData.price.toString() : "");
   const [mrp, setMrp] = useState<string>(initialData?.mrp ? initialData.mrp.toString() : "");
   const [stock, setStock] = useState<string>(initialData?.stock !== undefined ? initialData.stock.toString() : "0");
-  const [hsnCode, setHsnCode] = useState(initialData?.hsnCode ?? "");
+  const [hsnCode, setHsnCode] = useState(
+    initialData?.hsnCode ?? (isEditing ? "" : (categories.find((c) => c.id === (initialData?.categoryId ?? categories[0]?.id))?.hsnCode ?? "")),
+  );
 
   // 4. Dynamic Technical Specs according to category
   const [specs, setSpecs] = useState<Record<string, string>>(() => {
@@ -106,6 +114,9 @@ export function ProductForm({ initialData, brands, categories }: ProductFormProp
   const selectedCategoryObj = useMemo(() => {
     return categoriesList.find((c) => c.id === categoryId);
   }, [categoriesList, categoryId]);
+
+  // GST: an existing product keeps its own rate; a new one takes its category's default, else 18%.
+  const gstRate = isEditing ? (initialData?.gstRate ?? 18) : (selectedCategoryObj?.gstRate ?? 18);
 
   const currentSpecConfig = useMemo(() => {
     return getCategorySpecConfig(selectedCategoryObj?.name || "");
@@ -190,7 +201,7 @@ export function ProductForm({ initialData, brands, categories }: ProductFormProp
     try {
       new URL(imageUrlInput.trim());
     } catch {
-      toast.error("Please enter a valid image URL (e.g. https://...)");
+      toast.error("Please enter a valid image URL starting with https://");
       return;
     }
 
@@ -248,7 +259,7 @@ export function ProductForm({ initialData, brands, categories }: ProductFormProp
       price: numericPrice,
       stock: isNaN(numericStock) ? 0 : Math.max(0, numericStock),
       hsnCode: hsnCode.trim(),
-      gstRate: 18, // Fixed to 18% automatically
+      gstRate,
       isOriginal,
       isActive,
       partNumbers,
@@ -283,24 +294,13 @@ export function ProductForm({ initialData, brands, categories }: ProductFormProp
   return (
     <form onSubmit={handleSubmit} className="space-y-8 pb-16">
       {/* Top action header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b pb-4">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/admin/products"
-            className={buttonVariants({ variant: "outline", size: "icon-sm" })}
-          >
-            <ArrowLeft className="size-4" />
-          </Link>
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">
-              {isEditing ? "Edit Product" : "Add New Product"}
-            </h1>
-            <p className="text-xs text-muted-foreground">
-              {isEditing
-                ? `Updating "${initialData?.title}"`
-                : "Fill in category, brand, details, pricing and dynamic specs."}
-            </p>
-          </div>
+      <div className="flex flex-col gap-4 border-b pb-4 sm:flex-row sm:items-end sm:justify-between">
+        {/* Back link on top, then the title: the product's own name when editing. */}
+        <div className="min-w-0 space-y-2">
+          <BackLink href="/admin/products">Products</BackLink>
+          <h1 className="text-3xl font-bold tracking-tight [overflow-wrap:anywhere]">
+            {isEditing ? initialData?.title || "Edit product" : "Add product"}
+          </h1>
         </div>
 
         <div className="flex items-center gap-2">
@@ -317,13 +317,13 @@ export function ProductForm({ initialData, brands, categories }: ProductFormProp
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Main Column (2/3 width) */}
-        <div className="space-y-6 lg:col-span-2">
+      {/* One full-width stack of sections, so no column runs out early and leaves a gap. */}
+      <div className="space-y-6">
+        <div className="space-y-6">
           {/* Category & Brand (Classification) */}
           <Card className="border-brand/20 shadow-xs">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2">
                 <Layers className="size-4 text-brand" />
                 Product Classification
               </CardTitle>
@@ -339,27 +339,27 @@ export function ProductForm({ initialData, brands, categories }: ProductFormProp
                     <label className="text-xs font-semibold text-foreground">
                       Product Category <span className="text-destructive">*</span>
                     </label>
-                    <button
-                      type="button"
-                      onClick={() => setCategoryDialogOpen(true)}
-                      className="text-[11px] text-brand hover:underline flex items-center gap-0.5 cursor-pointer"
+                    <Link
+                      href="/admin/categories/new"
+                      target="_blank"
+                      className="text-[11px] text-brand flex items-center gap-0.5"
                     >
                       <Plus className="size-3" />
                       New Category
-                    </button>
+                    </Link>
                   </div>
-                  <select
-                    value={categoryId}
-                    onChange={(e) => setCategoryId(e.target.value)}
-                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring font-medium"
+                  <ThemedSelect
+                    aria-label="Category"
                     required
-                  >
-                    {categoriesList.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
+                    value={categoryId}
+                    onValueChange={(v) => {
+                      setCategoryId(v);
+                      // New products take the category's default HSN code when none is typed yet.
+                      const def = categoriesList.find((c) => c.id === v)?.hsnCode;
+                      if (!isEditing && def && !hsnCode.trim()) setHsnCode(def);
+                    }}
+                    options={categoriesList.map((c) => ({ value: c.id, label: c.name }))}
+                  />
                 </div>
 
                 {/* Brand Selection */}
@@ -368,27 +368,22 @@ export function ProductForm({ initialData, brands, categories }: ProductFormProp
                     <label className="text-xs font-semibold text-foreground">
                       Brand / Manufacturer <span className="text-destructive">*</span>
                     </label>
-                    <button
-                      type="button"
-                      onClick={() => setBrandDialogOpen(true)}
-                      className="text-[11px] text-brand hover:underline flex items-center gap-0.5 cursor-pointer"
+                    <Link
+                      href="/admin/brands/new"
+                      target="_blank"
+                      className="text-[11px] text-brand flex items-center gap-0.5"
                     >
                       <Plus className="size-3" />
                       New Brand
-                    </button>
+                    </Link>
                   </div>
-                  <select
-                    value={brandId}
-                    onChange={(e) => setBrandId(e.target.value)}
-                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring font-medium"
+                  <ThemedSelect
+                    aria-label="Brand"
                     required
-                  >
-                    {brandsList.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.name}
-                      </option>
-                    ))}
-                  </select>
+                    value={brandId}
+                    onValueChange={setBrandId}
+                    options={brandsList.map((b) => ({ value: b.id, label: b.name }))}
+                  />
                 </div>
               </div>
 
@@ -427,7 +422,7 @@ export function ProductForm({ initialData, brands, categories }: ProductFormProp
           {/* Product Name & Description */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2">
                 <Package className="size-4 text-brand" />
                 Product Details
               </CardTitle>
@@ -463,10 +458,79 @@ export function ProductForm({ initialData, brands, categories }: ProductFormProp
             </CardContent>
           </Card>
 
+          {/* Product Images */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2">
+                <ImageIcon className="size-4 text-brand" />
+                Product Images
+              </CardTitle>
+              <CardDescription>
+                Provide direct image URLs. First image serves as the cover thumbnail.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Input
+                  value={imageUrlInput}
+                  onChange={(e) => setImageUrlInput(e.target.value)}
+                  placeholder="https://example.com/image.jpg"
+                />
+                <div className="flex gap-2 sm:w-96 sm:shrink-0">
+                  <Input
+                    value={imageAltInput}
+                    onChange={(e) => setImageAltInput(e.target.value)}
+                    placeholder="Alt text (optional)"
+                    className="text-xs"
+                  />
+                  <Button type="button" variant="outline" size="sm" onClick={addImage} className="shrink-0">
+                    <Plus className="size-3.5 mr-1" />
+                    Add
+                  </Button>
+                </div>
+              </div>
+
+              {images.length > 0 ? (
+                <div className="grid grid-cols-3 gap-2 pt-2 sm:grid-cols-4 lg:grid-cols-6">
+                  {images.map((img, index) => (
+                    <div
+                      key={index}
+                      className="group relative aspect-square rounded-lg border bg-muted/20 p-2 flex flex-col items-center justify-center overflow-hidden"
+                    >
+                      <Image
+                        src={img.url}
+                        alt={img.alt || `Product image ${index + 1}`}
+                        fill
+                        sizes="120px"
+                        className="object-contain p-2"
+                      />
+                      {index === 0 && (
+                        <span className="absolute left-1.5 top-1.5 rounded bg-brand px-1.5 py-0.5 text-[10px] font-semibold text-brand-foreground">
+                          Cover
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => removeImage(index)}
+                        className="absolute right-1.5 top-1.5 rounded bg-destructive/80 p-1 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-destructive"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-lg border border-dashed py-8 text-center text-xs text-muted-foreground">
+                  No images added yet.
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
           {/* Pricing & Inventory */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2">
                 <IndianRupee className="size-4 text-brand" />
                 Pricing & Inventory
               </CardTitle>
@@ -552,7 +616,10 @@ export function ProductForm({ initialData, brands, categories }: ProductFormProp
               <div className="rounded-md bg-muted/60 p-2.5 flex items-center justify-between text-xs text-muted-foreground">
                 <span className="flex items-center gap-1.5">
                   <CheckCircle2 className="size-3.5 text-success" />
-                  <span>GST Rate: <strong>18% (Standard Electronics)</strong> applied automatically.</span>
+                  <span>
+                    GST Rate: <strong>{gstRate}%</strong>{" "}
+                    {isEditing ? "(this product's rate)" : selectedCategoryObj?.gstRate != null ? "(category default)" : "(standard electronics)"} applied automatically.
+                  </span>
                 </span>
               </div>
             </CardContent>
@@ -561,7 +628,7 @@ export function ProductForm({ initialData, brands, categories }: ProductFormProp
           {/* Technical Specifications */}
           <Card className="border-brand/20">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2">
                 <Sliders className="size-4 text-brand" />
                 {currentSpecConfig.title}
               </CardTitle>
@@ -663,12 +730,12 @@ export function ProductForm({ initialData, brands, categories }: ProductFormProp
           {/* Part Numbers & Laptop Compatibility */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2">
                 <Laptop className="size-4 text-brand" />
                 Part Numbers & Laptop Compatibility
               </CardTitle>
               <CardDescription>
-                Crucial for search: customers search by their part number (e.g. &ldquo;HS04&rdquo;) or laptop model.
+                Crucial for search: customers search by their part number or laptop model.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -775,85 +842,12 @@ export function ProductForm({ initialData, brands, categories }: ProductFormProp
               </div>
             </CardContent>
           </Card>
-        </div>
-
-        {/* Right Sidebar (1/3 width) */}
-        <div className="space-y-6">
-          {/* STEP 6: Product Images & Visibility */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <ImageIcon className="size-4 text-brand" />
-                Product Images
-              </CardTitle>
-              <CardDescription>
-                Provide direct image URLs. First image serves as the cover thumbnail.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Input
-                  value={imageUrlInput}
-                  onChange={(e) => setImageUrlInput(e.target.value)}
-                  placeholder="https://example.com/image.jpg"
-                />
-                <div className="flex gap-2">
-                  <Input
-                    value={imageAltInput}
-                    onChange={(e) => setImageAltInput(e.target.value)}
-                    placeholder="Alt text (optional)"
-                    className="text-xs"
-                  />
-                  <Button type="button" variant="outline" size="sm" onClick={addImage} className="shrink-0">
-                    <Plus className="size-3.5 mr-1" />
-                    Add
-                  </Button>
-                </div>
-              </div>
-
-              {images.length > 0 ? (
-                <div className="grid grid-cols-2 gap-2 pt-2">
-                  {images.map((img, index) => (
-                    <div
-                      key={index}
-                      className="group relative aspect-square rounded-lg border bg-muted/20 p-2 flex flex-col items-center justify-center overflow-hidden"
-                    >
-                      <Image
-                        src={img.url}
-                        alt={img.alt || `Product image ${index + 1}`}
-                        fill
-                        sizes="120px"
-                        className="object-contain p-2"
-                      />
-                      {index === 0 && (
-                        <span className="absolute left-1.5 top-1.5 rounded bg-brand px-1.5 py-0.5 text-[10px] font-semibold text-brand-foreground">
-                          Cover
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => removeImage(index)}
-                        className="absolute right-1.5 top-1.5 rounded bg-destructive/80 p-1 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-destructive"
-                      >
-                        <Trash2 className="size-3.5" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="rounded-lg border border-dashed py-8 text-center text-xs text-muted-foreground">
-                  No images added yet.
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
           {/* Visibility Status Card */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Store Visibility</CardTitle>
+              <CardTitle>Store Visibility</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="grid gap-3 sm:grid-cols-2">
               <label className="flex items-center gap-3 p-2.5 rounded-lg border cursor-pointer hover:bg-muted/30">
                 <input
                   type="radio"
@@ -885,32 +879,15 @@ export function ProductForm({ initialData, brands, categories }: ProductFormProp
           </Card>
 
           {/* Save / Submit Button */}
-          <Button type="submit" size="lg" className="w-full" disabled={isPending}>
-            {isPending && <Loader2 className="size-4 mr-1.5 animate-spin" />}
-            {isEditing ? "Save Changes" : "Create Product"}
-          </Button>
+          <div className="flex justify-end">
+            <Button type="submit" size="lg" className="w-full sm:w-auto sm:min-w-48" disabled={isPending}>
+              {isPending && <Loader2 className="size-4 mr-1.5 animate-spin" />}
+              {isEditing ? "Save Changes" : "Create Product"}
+            </Button>
+          </div>
         </div>
+
       </div>
-
-      {/* Inline Brand Dialog */}
-      <BrandDialog
-        open={brandDialogOpen}
-        onOpenChange={setBrandDialogOpen}
-        onSuccess={(newBrand) => {
-          setBrandsList((prev) => [...prev, { id: newBrand.id, name: newBrand.name }]);
-          setBrandId(newBrand.id);
-        }}
-      />
-
-      {/* Inline Category Dialog */}
-      <CategoryDialog
-        open={categoryDialogOpen}
-        onOpenChange={setCategoryDialogOpen}
-        onSuccess={(newCategory) => {
-          setCategoriesList((prev) => [...prev, { id: newCategory.id, name: newCategory.name }]);
-          setCategoryId(newCategory.id);
-        }}
-      />
     </form>
   );
 }

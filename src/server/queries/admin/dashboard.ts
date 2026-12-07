@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import type { Prisma } from "@/generated/prisma/client";
-import { needsRestockWhere } from "@/lib/inventory";
+import { lowStockWhere, needsRestockWhere, outOfStockWhere } from "@/lib/inventory";
 
 const DAY = 24 * 60 * 60 * 1000;
 const IST_OFFSET = 5.5 * 60 * 60 * 1000;
@@ -41,6 +41,22 @@ export async function getAdminNavCounts() {
   ]);
   return { ordersToProcess, needsRestock };
 }
+
+/** Things waiting on the admin, one count each, for the rotating reminders beside the search bar. */
+export async function getAdminReminderCounts() {
+  const [codToConfirm, payuUnpaid, toPack, toShip, codCash, outOfStock, lowStock] = await Promise.all([
+    db.order.count({ where: { status: "PENDING", paymentMethod: "COD" } }),
+    db.order.count({ where: { status: "PENDING", paymentMethod: "PAYU", paymentStatus: { in: ["PENDING", "FAILED"] } } }),
+    db.order.count({ where: { status: "CONFIRMED" } }),
+    db.order.count({ where: { status: "PACKED" } }),
+    db.order.count({ where: { status: "DELIVERED", paymentMethod: "COD", paymentStatus: "PENDING" } }),
+    db.product.count({ where: outOfStockWhere }),
+    db.product.count({ where: lowStockWhere }),
+  ]);
+  return { codToConfirm, payuUnpaid, toPack, toShip, codCash, outOfStock, lowStock };
+}
+
+export type AdminReminderCounts = Awaited<ReturnType<typeof getAdminReminderCounts>>;
 
 export async function getAdminSalesDashboard() {
   await requireAdmin();

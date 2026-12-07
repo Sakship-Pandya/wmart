@@ -19,12 +19,12 @@ export function CategoryDealTiles({ tiles }: { tiles: CategoryTile[] }) {
     <section aria-labelledby="category-deals" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="category-deals" className="text-2xl font-bold">
+          <h2 id="category-deals" className="text-3xl font-bold">
             Deals by category
           </h2>
-          <p className="text-sm text-muted-foreground">Genuine and tested parts, with free shipping on every order.</p>
+          <p className="text-muted-foreground">Genuine and tested parts, with free shipping on every order.</p>
         </div>
-        <Link href="/shop?sort=discount" className="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">
+        <Link href="/shop?sort=discount" className="inline-flex items-center gap-1 text-sm font-semibold text-brand">
           All deals <ArrowRight className="size-4" />
         </Link>
       </div>
@@ -72,7 +72,7 @@ export function CategoryDealTiles({ tiles }: { tiles: CategoryTile[] }) {
                   {t.count} {t.count === 1 ? "product" : "products"}
                   {t.maxDiscount > 0 && <> · from {formatPrice(t.fromPrice)}</>}
                 </p>
-                <span className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-heading underline-offset-4 group-hover:text-brand group-hover:underline">
+                <span className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-heading group-hover:text-brand">
                   Shop now <ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" />
                 </span>
               </div>

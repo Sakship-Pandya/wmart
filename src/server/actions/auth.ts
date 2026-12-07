@@ -73,15 +73,21 @@ export async function register(_prev: AuthFormState, formData: FormData): Promis
   if (String(formData.get("website") ?? "") !== "") {
     return { status: "success", message: "Thanks! Check your email to continue." };
   }
-  const values = { email: String(formData.get("email") ?? "") };
+  const values = {
+    firstName: String(formData.get("firstName") ?? ""),
+    lastName: String(formData.get("lastName") ?? ""),
+    email: String(formData.get("email") ?? ""),
+  };
   const parsed = registerSchema.safeParse({
+    firstName: formData.get("firstName") ?? "",
+    lastName: formData.get("lastName") ?? "",
     email: formData.get("email") ?? "",
     password: formData.get("password") ?? "",
   });
   if (!parsed.success) {
     return { status: "error", fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
   }
-  const { email, password } = parsed.data;
+  const { firstName, lastName, email, password } = parsed.data;
 
   if (tooManyAttempts(`register:ip:${await clientIp()}`, 10, 60 * 60 * 1000)) {
     return { status: "error", message: "Too many new accounts from this connection. Please try again later.", values };
@@ -99,7 +105,7 @@ export async function register(_prev: AuthFormState, formData: FormData): Promis
   }
 
   const customer = await db.customer.create({
-    data: { email, passwordHash: await hashPassword(password), displayName: email.split("@")[0] },
+    data: { email, firstName, lastName, displayName: firstName, passwordHash: await hashPassword(password) },
     select: { id: true, passwordHash: true },
   });
   await createCustomerSession(customer, true);

@@ -44,7 +44,7 @@ export default async function AddressesPage({ searchParams }: PageProps<"/accoun
                 <p className="pt-1 text-muted-foreground">Mobile: {a.phone}</p>
               </address>
               <div className="flex items-center gap-4 text-sm font-medium">
-                <Link href={`/account/addresses/${a.id}`} className="inline-flex items-center gap-1.5 text-brand hover:underline">
+                <Link href={`/account/addresses/${a.id}`} className="inline-flex items-center gap-1.5 text-brand">
                   <SquarePen className="size-4" />
                   Edit
                 </Link>

@@ -35,7 +35,7 @@ async function SearchResults({ searchParams }: { searchParams: Promise<Record<st
       empty={
         <NoProducts
           title={`No results for “${q}”`}
-          message="Check the spelling, or try the part number printed on your old battery or charger (e.g. HS04, MR90Y) or your laptop model (e.g. Inspiron 3521)."
+          message="Check the spelling, or try the part number printed on your old battery or charger, or your laptop model."
         />
       }
     />

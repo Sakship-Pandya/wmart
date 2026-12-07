@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { NoProducts } from "@/components/shop/no-products";
 import { ProductListing, ProductListingSkeleton } from "@/components/shop/listing/product-listing";
@@ -6,6 +7,16 @@ import { titleFromSlug } from "@/lib/site";
 
 // Brand page, e.g. /brand/dell – filters, sorting and pages like the old site.
 // If the brand has no products or is not in the database yet, a friendly message is shown instead of a 404.
+export async function generateMetadata({ params }: PageProps<"/brand/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const item = await getBrandBySlug(slug);
+  const name = item?.name ?? titleFromSlug(slug);
+  return {
+    title: item?.seoTitle ? { absolute: item.seoTitle } : name,
+    description: item?.seoDescription || `Shop ${name} laptop parts and accessories at WMart.`,
+  };
+}
+
 export default function BrandPage({ params, searchParams }: PageProps<"/brand/[slug]">) {
   return (
     <Suspense fallback={<ProductListingSkeleton />}>

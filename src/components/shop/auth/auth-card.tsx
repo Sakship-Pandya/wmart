@@ -95,10 +95,10 @@ export function AuthCard({ next }: { next?: string }) {
           <span className="flex size-10 items-center justify-center rounded-full bg-brand/10 text-brand">
             <Icon className="size-[18px]" />
           </span>
-          <h2 ref={headingRef} tabIndex={-1} className="mt-2 text-2xl font-bold outline-none">
+          <h2 ref={headingRef} tabIndex={-1} className="mt-2 text-3xl font-bold outline-none">
             {c.title}
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">{c.intro}</p>
+          <p className="mt-1 text-muted-foreground">{c.intro}</p>
         </div>
 
         {mode === "login" ? <LoginForm next={next} /> : <RegisterForm next={next} />}
@@ -109,7 +109,7 @@ export function AuthCard({ next }: { next?: string }) {
             type="button"
             onClick={switchMode}
             aria-controls="auth-forms"
-            className="font-semibold text-brand underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
+            className="font-semibold text-brand focus-visible:outline-none"
           >
             {c.switchAction}
           </button>

@@ -61,7 +61,7 @@ export async function listCategoriesWithProducts(take = 12) {
   const rows = await db.category.findMany({
     where: { products: { some: { isActive: true } } },
     select: { name: true, slug: true, _count: { select: { products: { where: { isActive: true } } } } },
-    orderBy: { products: { _count: "desc" } },
+    orderBy: [{ position: "asc" }, { products: { _count: "desc" } }],
     take,
   });
   return rows.map((r) => ({ name: r.name, slug: r.slug, count: r._count.products }));
@@ -126,7 +126,7 @@ export async function listHeroDealSlides(take = 4): Promise<HeroDealSlide[]> {
       price: true,
       mrp: true,
       brand: { select: { name: true } },
-      category: { select: { name: true, slug: true } },
+      category: { select: { name: true, slug: true, position: true } },
       images: { select: { url: true }, orderBy: { position: "asc" }, take: 1 },
     },
   });
@@ -177,7 +177,7 @@ export async function listCategoryTiles(take = 10): Promise<CategoryTile[]> {
     select: {
       price: true,
       mrp: true,
-      category: { select: { name: true, slug: true } },
+      category: { select: { name: true, slug: true, position: true } },
       images: { select: { url: true, alt: true }, orderBy: { position: "asc" }, take: 1 },
     },
   });
@@ -185,11 +185,12 @@ export async function listCategoryTiles(take = 10): Promise<CategoryTile[]> {
   const byCategory = new Map<string, typeof rows>();
   for (const r of rows) byCategory.set(r.category.slug, [...(byCategory.get(r.category.slug) ?? []), r]);
 
-  const tiles: CategoryTile[] = [];
+  const tiles: (CategoryTile & { position: number })[] = [];
   for (const items of byCategory.values()) {
     const sorted = [...items].sort((a, b) => pct(b) - pct(a));
     const pic = sorted.find((p) => p.images[0])?.images[0] ?? null;
     tiles.push({
+      position: items[0].category.position,
       name: items[0].category.name,
       slug: items[0].category.slug,
       count: items.length,
@@ -198,7 +199,9 @@ export async function listCategoryTiles(take = 10): Promise<CategoryTile[]> {
       image: pic,
     });
   }
-  return tiles.sort((a, b) => b.count - a.count).slice(0, take);
+  return tiles
+    .sort((a, b) => a.position - b.position || b.count - a.count)
+    .slice(0, take);
 }
 
 /** Top products of one category – used for the home page category rows. */
@@ -241,11 +244,11 @@ export async function listNavCategories(take = 6): Promise<NavCategory[]> {
   await connection();
   const rows = await db.product.findMany({
     where: { isActive: true },
-    select: { category: { select: { name: true, slug: true } }, brand: { select: { name: true, slug: true } } },
+    select: { category: { select: { name: true, slug: true, position: true } }, brand: { select: { name: true, slug: true } } },
   });
-  const map = new Map<string, NavCategory & { brandMap: Map<string, { name: string; slug: string; count: number }> }>();
+  const map = new Map<string, NavCategory & { position: number; brandMap: Map<string, { name: string; slug: string; count: number }> }>();
   for (const r of rows) {
-    const c = map.get(r.category.slug) ?? { ...r.category, count: 0, brands: [], brandMap: new Map() };
+    const c = map.get(r.category.slug) ?? { name: r.category.name, slug: r.category.slug, position: r.category.position, count: 0, brands: [], brandMap: new Map() };
     c.count++;
     const b = c.brandMap.get(r.brand.slug) ?? { ...r.brand, count: 0 };
     b.count++;
@@ -253,7 +256,7 @@ export async function listNavCategories(take = 6): Promise<NavCategory[]> {
     map.set(r.category.slug, c);
   }
   return [...map.values()]
-    .sort((a, b) => b.count - a.count)
+    .sort((a, b) => a.position - b.position || b.count - a.count)
     .slice(0, take)
     .map(({ brandMap, ...c }) => ({ ...c, brands: [...brandMap.values()].sort((a, b) => b.count - a.count) }));
 }

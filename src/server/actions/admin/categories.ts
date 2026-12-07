@@ -3,73 +3,35 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
-import { generateSlug } from "@/lib/validations/product";
+import { cleanCatalogueItem, type CatalogueItemInput } from "@/lib/validations/catalogue";
+import type { SaveResult } from "./brands";
 
-export async function createCategory(data: { name: string; slug?: string }) {
-  await requireAdmin();
-
-  const name = data.name.trim();
-  if (!name || name.length < 2) {
-    throw new Error("Category name must be at least 2 characters");
-  }
-
-  const slug = data.slug?.trim() ? generateSlug(data.slug) : generateSlug(name);
-  if (!slug) {
-    throw new Error("A valid slug is required");
-  }
-
-  const existing = await db.category.findUnique({
-    where: { slug },
-  });
-
-  if (existing) {
-    throw new Error(`A category with slug "${slug}" already exists.`);
-  }
-
-  const category = await db.category.create({
-    data: { name, slug },
-  });
-
-  revalidatePath("/admin/categories");
+function refresh(slug?: string) {
+  revalidatePath("/admin/catalogue");
   revalidatePath("/admin/products");
   revalidatePath("/admin/products/new");
+  if (slug) revalidatePath(`/c/${slug}`);
   revalidatePath("/(shop)", "layout");
-
-  return { success: true, category };
 }
 
-export async function updateCategory(id: string, data: { name: string; slug: string }) {
+/** Add a category (id undefined) or update one, from the Add / Edit Category page. */
+export async function saveCategory(id: string | undefined, input: CatalogueItemInput): Promise<SaveResult> {
   await requireAdmin();
 
-  const name = data.name.trim();
-  const slug = generateSlug(data.slug || name);
+  const checked = cleanCatalogueItem(input, "category");
+  if (!checked.ok) return { ok: false, errors: checked.errors };
+  const data = checked.data;
 
-  if (!name || name.length < 2) {
-    throw new Error("Category name must be at least 2 characters");
-  }
-
-  const existing = await db.category.findFirst({
-    where: {
-      slug,
-      NOT: { id },
-    },
+  const clash = await db.category.findFirst({
+    where: { ...(id ? { NOT: { id } } : {}), slug: data.slug },
+    select: { name: true },
   });
+  if (clash) return { ok: false, errors: { slug: `The category "${clash.name}" already uses this web address.` } };
 
-  if (existing) {
-    throw new Error(`Another category with slug "${slug}" already exists.`);
-  }
+  const category = id ? await db.category.update({ where: { id }, data }) : await db.category.create({ data });
 
-  await db.category.update({
-    where: { id },
-    data: { name, slug },
-  });
-
-  revalidatePath("/admin/categories");
-  revalidatePath("/admin/products");
-  revalidatePath(`/c/${slug}`);
-  revalidatePath("/(shop)", "layout");
-
-  return { success: true };
+  refresh(data.slug);
+  return { ok: true, id: category.id, name: category.name };
 }
 
 export async function deleteCategory(id: string) {
@@ -77,29 +39,16 @@ export async function deleteCategory(id: string) {
 
   const category = await db.category.findUnique({
     where: { id },
-    include: {
-      _count: { select: { products: true } },
-    },
+    include: { _count: { select: { products: true } } },
   });
-
-  if (!category) {
-    throw new Error("Category not found");
-  }
-
+  if (!category) throw new Error("Category not found");
   if (category._count.products > 0) {
     throw new Error(
-      `Cannot delete "${category.name}" because it has ${category._count.products} products assigned to it. Please reassign or delete those products first.`
+      `Cannot delete "${category.name}" because it has ${category._count.products} products assigned to it. Please reassign or delete those products first.`,
     );
   }
 
-  await db.category.delete({
-    where: { id },
-  });
-
-  revalidatePath("/admin/categories");
-  revalidatePath("/admin/products");
-  revalidatePath("/(shop)", "layout");
-
+  await db.category.delete({ where: { id } });
+  refresh();
   return { success: true };
 }
-

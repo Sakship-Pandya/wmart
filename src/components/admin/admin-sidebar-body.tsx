@@ -13,7 +13,7 @@ export function adminNavBadges(counts?: AdminNavCounts): Partial<Record<AdminNav
   return counts
     ? {
         "/admin/orders": { value: counts.ordersToProcess, label: "orders to process", tone: "bg-brand text-brand-foreground" },
-        "/admin/products": { value: counts.needsRestock, label: "products need restocking", tone: "bg-star text-heading" },
+        "/admin/products": { value: counts.needsRestock, label: "products need restocking", tone: "bg-brand text-brand-foreground" },
       }
     : {};
 }

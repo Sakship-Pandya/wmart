@@ -16,7 +16,7 @@ export function WelcomeGreeting({ name }: { name: string }) {
           <Hand className="size-5 origin-[70%_90%] text-brand motion-safe:animate-wave" />
         </span>
       </div>
-      <h2 className="mt-7 text-2xl font-bold text-heading motion-safe:animate-rise-in sm:text-3xl">
+      <h2 className="mt-7 text-3xl font-bold text-heading motion-safe:animate-rise-in sm:text-4xl">
         Welcome back, <span className="text-brand">{name}</span>!
       </h2>
       <p className="mt-2 max-w-md text-muted-foreground motion-safe:animate-rise-in" style={{ animationDelay: "150ms" }}>

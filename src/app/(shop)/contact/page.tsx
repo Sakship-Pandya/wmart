@@ -75,7 +75,7 @@ export default function ContactPage() {
         </div>
 
         <section aria-labelledby="contact-form-heading" className="rounded-2xl bg-muted p-6 sm:p-8">
-          <h2 id="contact-form-heading" className="text-xl font-bold">Send us a message</h2>
+          <h2 id="contact-form-heading" className="text-2xl font-bold">Send us a message</h2>
           <p className="mt-1 mb-5 text-sm text-muted-foreground">
             Include your laptop model or part number and we&apos;ll get back to you by email.
           </p>

@@ -34,7 +34,7 @@ export function ProductTabs({ tabs }: { tabs: ProductTab[] }) {
             </button>
           ))}
         </div>
-        <Link href={current.href} className="text-sm font-medium text-brand hover:underline">
+        <Link href={current.href} className="text-sm font-medium text-brand">
           View all →
         </Link>
       </div>

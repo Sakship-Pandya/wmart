@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { ThemedSelect } from "@/components/ui/themed-select";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Shuffle } from "lucide-react";
@@ -23,9 +24,6 @@ export interface CouponInitial {
   perCustomerLimit: number | null;
   isActive: boolean;
 }
-
-const fieldClass =
-  "h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Date -> "YYYY-MM-DD" in IST, for <input type="date">. */
 function toDateInput(d: Date | null): string {
@@ -86,7 +84,7 @@ export function CouponForm({ initial }: { initial?: CouponInitial }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <section className="space-y-4 rounded-lg border bg-card p-5">
-        <h2 className="font-semibold">Coupon</h2>
+        <h2 className="text-lg font-semibold">Coupon</h2>
         <div className="space-y-1.5">
           <Label htmlFor="code">Coupon code</Label>
           <div className="flex gap-2">
@@ -101,10 +99,15 @@ export function CouponForm({ initial }: { initial?: CouponInitial }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="type">Discount type</Label>
-            <select id="type" className={fieldClass} value={type} onChange={(e) => setType(e.target.value as "PERCENT" | "FLAT")}>
-              <option value="PERCENT">Percentage discount</option>
-              <option value="FLAT">Fixed amount (₹)</option>
-            </select>
+            <ThemedSelect
+              id="type"
+              value={type}
+              onValueChange={(v) => setType(v as "PERCENT" | "FLAT")}
+              options={[
+                { value: "PERCENT", label: "Percentage discount" },
+                { value: "FLAT", label: "Fixed amount (₹)" },
+              ]}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="value">{type === "PERCENT" ? "Discount (%)" : "Discount (₹)"}</Label>
@@ -123,7 +126,7 @@ export function CouponForm({ initial }: { initial?: CouponInitial }) {
       </section>
 
       <section className="space-y-4 rounded-lg border bg-card p-5">
-        <h2 className="font-semibold">Conditions</h2>
+        <h2 className="text-lg font-semibold">Conditions</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="minOrderValue">Minimum order (₹)</Label>

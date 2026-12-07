@@ -1,8 +1,9 @@
 import { Suspense } from "react";
+import { BackLink } from "@/components/ui/back-link";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink, FileText } from "lucide-react";
+import { ExternalLink, FileText } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { GenerateInvoiceButton } from "@/components/admin/orders/invoice-buttons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -51,11 +52,9 @@ async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <Link href="/admin/orders" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="size-4" /> Orders
-        </Link>
+        <BackLink href="/admin/orders">Orders</BackLink>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-bold tracking-tight">Order {formatOrderNumber(order.orderNumber)}</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Order {formatOrderNumber(order.orderNumber)}</h1>
           <StatusPill tone={orderStatusInfo[order.status].tone} label={orderStatusInfo[order.status].label} />
           <StatusPill tone={paymentStatusInfo[order.paymentStatus].tone} label={paymentStatusInfo[order.paymentStatus].label} />
           <div className="ml-auto">
@@ -91,7 +90,7 @@ async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
                     </div>
                     <div className="min-w-0 flex-1">
                       {item.productId ? (
-                        <Link href={`/admin/products/${item.productId}/edit`} title={item.title} className="line-clamp-2 text-sm font-medium hover:underline [overflow-wrap:anywhere]">
+                        <Link href={`/admin/products/${item.productId}/edit`} title={item.title} className="line-clamp-2 text-sm font-medium [overflow-wrap:anywhere]">
                           {shortenText(item.title)}
                         </Link>
                       ) : (
@@ -188,7 +187,7 @@ async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
                   {shipment.lastUpdate && <p className="text-xs text-muted-foreground">{shipment.lastUpdate}</p>}
                   {shipment.codAmount > 0 && <p className="text-xs">Collect on delivery: {formatPrice(shipment.codAmount)}</p>}
                   {shipment.awb && (
-                    <a href={delhiveryAwbUrl(shipment.awb)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-brand hover:underline">
+                    <a href={delhiveryAwbUrl(shipment.awb)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-brand">
                       Track on Delhivery <ExternalLink className="size-3" />
                     </a>
                   )}
@@ -216,7 +215,7 @@ async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
             <CardContent className="space-y-4 text-sm">
               <div>
                 {order.customer ? (
-                  <Link href={`/admin/customers/${order.customer.id}`} className="font-medium text-brand hover:underline">
+                  <Link href={`/admin/customers/${order.customer.id}`} className="font-medium text-brand">
                     {[order.customer.firstName, order.customer.lastName].filter(Boolean).join(" ") || order.customer.email}
                   </Link>
                 ) : (
@@ -229,8 +228,8 @@ async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
                     {order.customer._count.orders} {order.customer._count.orders === 1 ? "order" : "orders"}
                   </p>
                 )}
-                <a href={`mailto:${order.email}`} className="block text-muted-foreground hover:underline">{order.email}</a>
-                <a href={`tel:+91${order.phone}`} className="block text-muted-foreground hover:underline">{order.phone}</a>
+                <a href={`mailto:${order.email}`} className="block text-muted-foreground">{order.email}</a>
+                <a href={`tel:+91${order.phone}`} className="block text-muted-foreground">{order.phone}</a>
               </div>
               <AddressBlock title="Shipping address" address={shipping} />
               {sameAddress ? (
@@ -274,7 +273,7 @@ function Totals({ order }: { order: AdminOrderDetail }) {
           <>
             Discount{" "}
             {order.coupon ? (
-              <Link href={`/admin/coupons/${order.coupon.id}/edit`} className="font-mono text-brand hover:underline">{order.couponCode}</Link>
+              <Link href={`/admin/coupons/${order.coupon.id}/edit`} className="font-mono text-brand">{order.couponCode}</Link>
             ) : (
               order.couponCode && <span className="font-mono">{order.couponCode}</span>
             )}

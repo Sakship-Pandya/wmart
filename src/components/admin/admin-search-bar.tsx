@@ -110,8 +110,8 @@ export function AdminSearchBar() {
   }
 
   return (
-    <div ref={boxRef} className="relative z-20 mb-5 w-full max-w-xl print:hidden">
-      <div className="flex h-11 items-center gap-2.5 rounded-2xl border bg-background px-4 shadow-xs transition focus-within:border-brand focus-within:ring-3 focus-within:ring-brand/20 hover:border-brand/50">
+    <div ref={boxRef} className="relative z-20 w-full shrink-0 lg:w-[26rem] xl:w-[32rem] print:hidden">
+      <div className="relative isolate flex h-11 items-center gap-2.5 rounded-2xl border bg-background px-4 shadow-xs transition duration-500 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-[radial-gradient(ellipse_at_top_right,color-mix(in_oklab,var(--color-brand)_16%,transparent),transparent_70%)] before:opacity-0 before:transition-opacity before:duration-500 focus-within:border-brand focus-within:ring-3 focus-within:ring-brand/20 focus-within:before:opacity-100 hover:border-brand/25 hover:before:opacity-100">
         {loading ? (
           <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" aria-hidden />
         ) : (

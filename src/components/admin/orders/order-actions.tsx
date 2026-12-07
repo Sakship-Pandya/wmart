@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { ThemedSelect } from "@/components/ui/themed-select";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,9 +23,6 @@ import {
   updatePaymentStatus,
   type DelhiveryActionResult,
 } from "@/server/actions/admin/orders";
-
-const selectClass =
-  "h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 function useAction() {
   const [isPending, startTransition] = useTransition();
@@ -64,13 +62,13 @@ export function OrderStatusForm({ orderId, nextStatuses }: { orderId: string; ne
       <label className="text-xs font-medium text-muted-foreground" htmlFor="next-status">
         Change status to
       </label>
-      <select id="next-status" className={selectClass} value={next} onChange={(e) => setNext(e.target.value as OrderStatus)} disabled={isPending}>
-        {nextStatuses.map((s) => (
-          <option key={s} value={s}>
-            {orderStatusInfo[s].label}
-          </option>
-        ))}
-      </select>
+      <ThemedSelect
+        id="next-status"
+        value={next}
+        onValueChange={(v) => setNext(v as OrderStatus)}
+        disabled={isPending}
+        options={nextStatuses.map((s) => ({ value: s, label: orderStatusInfo[s].label }))}
+      />
       <Textarea
         value={note}
         onChange={(e) => setNote(e.target.value)}
@@ -98,13 +96,13 @@ export function PaymentStatusForm({ orderId, current }: { orderId: string; curre
         run(() => updatePaymentStatus(orderId, status), "Payment status updated");
       }}
     >
-      <select aria-label="Payment status" className={selectClass} value={status} onChange={(e) => setStatus(e.target.value as PaymentStatus)} disabled={isPending}>
-        {PAYMENT_STATUSES.map((s) => (
-          <option key={s} value={s}>
-            {paymentStatusInfo[s].label}
-          </option>
-        ))}
-      </select>
+      <ThemedSelect
+        aria-label="Payment status"
+        value={status}
+        onValueChange={(v) => setStatus(v as PaymentStatus)}
+        disabled={isPending}
+        options={PAYMENT_STATUSES.map((s) => ({ value: s, label: paymentStatusInfo[s].label }))}
+      />
       <Button type="submit" size="sm" variant="outline" disabled={isPending || status === current}>
         Save
       </Button>
@@ -137,13 +135,13 @@ export function ShipmentForm({
         Delhivery AWB number
       </label>
       <Input id="awb" value={awbValue} onChange={(e) => setAwb(e.target.value)} placeholder="e.g. 1234567890123" className="font-mono" disabled={isPending} />
-      <select aria-label="Shipment status" className={selectClass} value={statusValue} onChange={(e) => setStatus(e.target.value as ShipmentStatus)} disabled={isPending}>
-        {SHIPMENT_STATUSES.map((s) => (
-          <option key={s} value={s}>
-            {shipmentStatusLabel[s]}
-          </option>
-        ))}
-      </select>
+      <ThemedSelect
+        aria-label="Shipment status"
+        value={statusValue}
+        onValueChange={(v) => setStatus(v as ShipmentStatus)}
+        disabled={isPending}
+        options={SHIPMENT_STATUSES.map((s) => ({ value: s, label: shipmentStatusLabel[s] }))}
+      />
       <Button type="submit" size="sm" variant="outline" className="w-full" disabled={isPending}>
         {isPending ? "Saving…" : "Save shipment"}
       </Button>

@@ -21,7 +21,7 @@ const faqs: FaqItem[] = [
       <>
         Check the model number on the sticker under your laptop (or the part number on your old
         battery/charger) and search for it on our store. You can also send the model number to us on{" "}
-        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-brand hover:underline">
+        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-brand">
           WhatsApp at 78292 25000
         </a>{" "}
         and we will confirm compatibility before you order.
@@ -34,7 +34,7 @@ const faqs: FaqItem[] = [
       <>
         Yes. We offer free shipping on all orders across India. Orders are shipped with Delhivery and you
         can follow your parcel from the{" "}
-        <Link href="/track-order" className="font-medium text-brand hover:underline">Track order</Link> page.
+        <Link href="/track-order" className="font-medium text-brand">Track order</Link> page.
       </>
     ),
   },
@@ -57,7 +57,7 @@ const faqs: FaqItem[] = [
         If a product arrives damaged, defective or incompatible, request a return on WhatsApp within{" "}
         {business.returnWindowDays} days of delivery for a refund or replacement (after that, replacement under
         warranty). Please read our{" "}
-        <Link href="/pages/refund-policy" className="font-medium text-brand hover:underline">
+        <Link href="/pages/refund-policy" className="font-medium text-brand">
           Refund &amp; Exchange policy
         </Link>{" "}
         for full details.
@@ -108,7 +108,7 @@ export default function FaqPage() {
         {/* Stays in view beside the questions on large screens. */}
         <Reveal as="aside" className="space-y-4 rounded-2xl border p-6 lg:sticky lg:top-[calc(var(--header-h,0px)+1.5rem)]">
           <div>
-            <h2 className="text-lg font-bold">Can&apos;t find your answer?</h2>
+            <h2 className="text-xl font-bold">Can&apos;t find your answer?</h2>
             <p className="mt-1 text-sm text-muted-foreground">Our team replies quickly, {business.supportHours}.</p>
           </div>
           <ul className="space-y-1">
@@ -136,7 +136,7 @@ export default function FaqPage() {
       <Reveal as="section" className={cn("py-12 [--band:var(--brand)] md:py-14", band)}>
         <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
           <div className="space-y-2">
-            <h2 className="text-2xl font-bold text-brand-foreground md:text-3xl">Not sure which part fits your laptop?</h2>
+            <h2 className="text-3xl font-bold text-brand-foreground md:text-4xl">Not sure which part fits your laptop?</h2>
             <p className="max-w-xl text-brand-foreground/85">
               Send us your laptop model or the part number on your old battery or charger, and we&apos;ll confirm before you order.
             </p>

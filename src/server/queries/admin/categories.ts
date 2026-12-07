@@ -15,7 +15,7 @@ export async function getAdminCategories(query?: string) {
           ],
         }
       : undefined,
-    orderBy: { name: "asc" },
+    orderBy: [{ position: "asc" }, { name: "asc" }],
     include: {
       _count: {
         select: { products: true },
@@ -24,3 +24,9 @@ export async function getAdminCategories(query?: string) {
   });
 }
 
+
+/** One category for its Edit page, with how many products use it. */
+export async function getAdminCategory(id: string) {
+  await requireAdmin();
+  return db.category.findUnique({ where: { id }, include: { _count: { select: { products: true } } } });
+}

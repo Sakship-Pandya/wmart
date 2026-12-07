@@ -21,7 +21,7 @@ export function TaxInvoice({ invoice }: { invoice: Invoice }) {
       {/* Title */}
       <header className="flex items-start justify-between border-b-2 border-black pb-3">
         <div>
-          <h1 className="text-xl font-bold tracking-wide">TAX INVOICE</h1>
+          <h1 className="text-2xl font-bold tracking-wide">TAX INVOICE</h1>
           <p className="text-[11px] text-neutral-600">Original for recipient</p>
         </div>
         <div className="text-right">

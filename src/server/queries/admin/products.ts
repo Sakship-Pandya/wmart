@@ -97,8 +97,8 @@ export async function getAdminProductFilterOptions() {
       orderBy: { name: "asc" },
     }),
     db.category.findMany({
-      select: { id: true, name: true, slug: true },
-      orderBy: { name: "asc" },
+      select: { id: true, name: true, slug: true, hsnCode: true, gstRate: true },
+      orderBy: [{ position: "asc" }, { name: "asc" }],
     }),
     db.product.count(),
     db.product.count({ where: { isActive: true } }),

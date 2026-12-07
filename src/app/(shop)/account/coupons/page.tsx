@@ -79,7 +79,7 @@ async function CouponList() {
                 {c.code}
               </span>
               <CopyCodeButton code={c.code} />
-              <Link href="/cart" className="ml-auto text-sm font-medium text-brand hover:underline">
+              <Link href="/cart" className="ml-auto text-sm font-medium text-brand">
                 Go to cart →
               </Link>
             </div>

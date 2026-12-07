@@ -1,7 +1,7 @@
 import { Suspense } from "react";
+import { BackLink } from "@/components/ui/back-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusPill } from "@/components/admin/shared/status-pill";
 import { CouponForm } from "@/components/admin/coupons/coupon-form";
@@ -29,11 +29,9 @@ async function EditCouponContent({ params }: { params: Promise<{ id: string }> }
   return (
     <div className="max-w-3xl space-y-6">
       <div className="space-y-2">
-        <Link href="/admin/coupons" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="size-4" /> Coupons
-        </Link>
+        <BackLink href="/admin/coupons">Coupons</BackLink>
         <div className="flex items-center gap-3">
-          <h1 className="font-mono text-2xl font-bold tracking-tight">{coupon.code}</h1>
+          <h1 className="font-mono text-3xl font-bold tracking-tight">{coupon.code}</h1>
           <StatusPill tone={couponStateInfo[state].tone} label={couponStateInfo[state].label} />
         </div>
         <p className="text-sm text-muted-foreground">
@@ -46,13 +44,13 @@ async function EditCouponContent({ params }: { params: Promise<{ id: string }> }
 
       {coupon.orders.length > 0 && (
         <section className="rounded-lg border bg-card p-5">
-          <h2 className="mb-3 font-semibold">
+          <h2 className="mb-3 text-lg font-semibold">
             Recent orders with this coupon{coupon._count.orders > coupon.orders.length && ` (latest ${coupon.orders.length} of ${coupon._count.orders})`}
           </h2>
           <ul className="divide-y text-sm">
             {coupon.orders.map((o) => (
               <li key={o.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
-                <Link href={`/admin/orders/${o.id}`} className="font-semibold text-brand hover:underline">
+                <Link href={`/admin/orders/${o.id}`} className="font-semibold text-brand">
                   {formatOrderNumber(o.orderNumber)}
                 </Link>
                 <span className="text-muted-foreground">{formatDateIST(o.createdAt)}</span>

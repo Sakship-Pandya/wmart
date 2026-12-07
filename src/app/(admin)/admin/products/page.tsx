@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Plus, Upload, Package } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   getAdminProducts,
   getAdminProductFilterOptions,
@@ -37,7 +38,7 @@ export default function AdminProductsPage({ searchParams }: ProductsPageProps) {
         <div>
           <div className="flex items-center gap-2">
             <Package className="size-6 text-brand" />
-            <h1 className="text-2xl font-bold tracking-tight">Products</h1>
+            <h1 className="text-3xl font-bold tracking-tight">Products</h1>
           </div>
           <p className="text-sm text-muted-foreground">
             Manage your catalogue, part numbers, laptop compatibility, and pricing.
@@ -50,7 +51,7 @@ export default function AdminProductsPage({ searchParams }: ProductsPageProps) {
           </Suspense>
           <Link
             href="/admin/import"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "border-brand text-brand hover:bg-brand/10 hover:text-brand")}
           >
             <Upload className="size-4 mr-1.5" />
             Bulk Import

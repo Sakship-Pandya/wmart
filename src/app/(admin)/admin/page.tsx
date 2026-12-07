@@ -6,7 +6,6 @@ import {
   ArrowRight,
   Banknote,
   CheckCircle2,
-  Download,
   IndianRupee,
   Package,
   PackageCheck,
@@ -41,11 +40,11 @@ export default function AdminDashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
           <p className="text-sm text-muted-foreground">Sales, orders that need you, and stock alerts. Times in IST.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link href="/admin/import" className={buttonVariants({ variant: "outline", size: "sm" })}>
+          <Link href="/admin/import" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "border-brand text-brand hover:bg-brand/10 hover:text-brand")}>
             <Upload className="mr-1.5 size-4" />
             Bulk import
           </Link>
@@ -115,7 +114,7 @@ async function DashboardContent() {
 
       {/* Needs attention */}
       <section aria-labelledby="attention-heading" className="space-y-2">
-        <h2 id="attention-heading" className="text-sm font-semibold">Needs attention</h2>
+        <h2 id="attention-heading" className="text-lg font-semibold">Needs attention</h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
           {attention.map((a) => (
             <Link
@@ -141,7 +140,7 @@ async function DashboardContent() {
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Revenue, last 14 days</CardTitle>
+            <CardTitle>Revenue, last 14 days</CardTitle>
             <CardDescription>Paid and pending orders; cancelled, returned and failed payments excluded.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -151,7 +150,7 @@ async function DashboardContent() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Top products, 30 days</CardTitle>
+            <CardTitle>Top products, 30 days</CardTitle>
             <CardDescription>By revenue</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -166,7 +165,7 @@ async function DashboardContent() {
                       {t.product!.images[0] && <Image src={t.product!.images[0].url} alt="" fill sizes="36px" className="object-contain p-0.5" />}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <Link href={`/admin/products/${t.product!.id}/edit`} title={t.product!.title} className="line-clamp-1 text-sm font-medium hover:underline">
+                      <Link href={`/admin/products/${t.product!.id}/edit`} title={t.product!.title} className="line-clamp-1 text-sm font-medium">
                         {shortenText(t.product!.title)}
                       </Link>
                       <p className="text-xs text-muted-foreground">
@@ -201,11 +200,11 @@ async function DashboardContent() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle className="text-base">Recent orders</CardTitle>
+              <CardTitle>Recent orders</CardTitle>
               <CardDescription>Latest 6</CardDescription>
             </div>
-            <Link href="/admin/orders" className="flex items-center gap-1 text-xs text-brand hover:underline">
-              All orders <ArrowRight className="size-3" />
+            <Link href="/admin/orders" className="flex items-center gap-1 text-sm font-medium text-brand">
+              All orders <ArrowRight className="size-3.5" />
             </Link>
           </CardHeader>
           <CardContent>
@@ -216,7 +215,7 @@ async function DashboardContent() {
                 {d.recentOrders.map((o) => (
                   <li key={o.id} className="flex items-center justify-between gap-2 py-2.5">
                     <div className="min-w-0">
-                      <Link href={`/admin/orders/${o.id}`} className="font-semibold text-brand hover:underline">
+                      <Link href={`/admin/orders/${o.id}`} className="font-semibold text-brand">
                         {formatOrderNumber(o.orderNumber)}
                       </Link>
                       <span className="ml-2 text-muted-foreground">{asAddress(o.shippingAddress)?.fullName ?? o.email}</span>
@@ -239,7 +238,7 @@ async function DashboardContent() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle className="flex items-center gap-2 text-base">
+              <CardTitle className="flex items-center gap-2">
                 <AlertTriangle className="size-4 text-brand" />
                 Stock alerts
               </CardTitle>
@@ -248,12 +247,9 @@ async function DashboardContent() {
               </CardDescription>
             </div>
             <div className="flex flex-col items-end gap-1">
-              <Link href="/admin/products?status=needs-restock" className="flex items-center gap-1 text-xs text-brand hover:underline">
-                View all <ArrowRight className="size-3" />
+              <Link href="/admin/products?status=needs-restock" className="flex items-center gap-1 text-sm font-medium text-brand">
+                View all <ArrowRight className="size-3.5" />
               </Link>
-              <a href="/api/admin/export/products?status=needs-restock" className="flex items-center gap-1 text-xs text-brand hover:underline">
-                <Download className="size-3" /> Restock list (CSV)
-              </a>
             </div>
           </CardHeader>
           <CardContent>
@@ -267,7 +263,7 @@ async function DashboardContent() {
                 {catalogue.lowStockProducts.map((p) => (
                   <li key={p.id} className="flex items-center justify-between gap-2 py-2.5">
                     <div className="min-w-0 flex-1">
-                      <Link href={`/admin/products/${p.id}/edit`} title={p.title} className="block truncate font-medium hover:underline">
+                      <Link href={`/admin/products/${p.id}/edit`} title={p.title} className="block truncate font-medium">
                         {shortenText(p.title)}
                       </Link>
                       <p className="text-xs text-muted-foreground">
@@ -291,10 +287,10 @@ async function DashboardContent() {
         <Link href="/admin/products?status=active" className="rounded-md border bg-card px-3 py-1.5 hover:bg-muted">
           <span className="text-muted-foreground">Active:</span> <span className="font-semibold text-success">{m.activeProducts}</span>
         </Link>
-        <Link href="/admin/brands" className="rounded-md border bg-card px-3 py-1.5 hover:bg-muted">
+        <Link href="/admin/catalogue?tab=brands" className="rounded-md border bg-card px-3 py-1.5 hover:bg-muted">
           <span className="text-muted-foreground">Brands:</span> <span className="font-semibold">{m.totalBrands}</span>
         </Link>
-        <Link href="/admin/categories" className="rounded-md border bg-card px-3 py-1.5 hover:bg-muted">
+        <Link href="/admin/catalogue?tab=categories" className="rounded-md border bg-card px-3 py-1.5 hover:bg-muted">
           <span className="text-muted-foreground">Categories:</span> <span className="font-semibold">{m.totalCategories}</span>
         </Link>
       </div>

@@ -6,7 +6,6 @@ import {
   LayoutDashboard,
   Package,
   Layers,
-  Tag,
   ShoppingBag,
   Upload,
   Users,
@@ -17,13 +16,20 @@ import { cn } from "@/lib/utils";
 export const adminNavItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/products", label: "Products", icon: Package },
-  { href: "/admin/categories", label: "Categories", icon: Layers },
-  { href: "/admin/brands", label: "Brands", icon: Tag },
+  { href: "/admin/catalogue", label: "Categories & brands", icon: Layers },
   { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/coupons", label: "Coupons", icon: TicketPercent },
   { href: "/admin/import", label: "Bulk import", icon: Upload },
 ] as const;
+
+/** Other sections that belong to a nav item (the add / edit pages of categories and brands). */
+const ALSO_ACTIVE: Partial<Record<string, string[]>> = { "/admin/catalogue": ["/admin/categories", "/admin/brands"] };
+
+export function isNavActive(href: string, pathname: string): boolean {
+  if (href === "/admin") return pathname === "/admin";
+  return [href, ...(ALSO_ACTIVE[href] ?? [])].some((h) => pathname === h || pathname.startsWith(`${h}/`));
+}
 
 export type AdminNavHref = (typeof adminNavItems)[number]["href"];
 export type AdminNavBadge = { value: number; label: string; tone: string };
@@ -34,7 +40,7 @@ export function AdminNavLinks({ badges }: { badges: Partial<Record<AdminNavHref,
   return (
     <nav aria-label="Admin" className="space-y-1">
       {adminNavItems.map(({ href, label, icon: Icon }) => {
-        const active = href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
+        const active = isNavActive(href, pathname);
         const badge = badges[href];
         return (
           <Link

@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AdminRail } from "@/components/admin/admin-rail";
-import { AdminSearchBar } from "@/components/admin/admin-search-bar";
+import { AdminTopBar } from "@/components/admin/admin-top-bar";
 import { adminNavBadges } from "@/components/admin/admin-sidebar-body";
 import { AdminMobileNav } from "@/components/admin/admin-mobile-nav";
 import { requireAdmin, getAdminSession } from "@/lib/auth";
-import { getAdminNavCounts } from "@/server/queries/admin/dashboard";
+import { getAdminNavCounts, getAdminReminderCounts } from "@/server/queries/admin/dashboard";
 
 // Layout for every /admin page (admin-panel developer).
 // Lives in its own route group, so the store header/footer are not shown here.
@@ -30,8 +30,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     );
   }
 
-  // Badge counts on the rail (orders to process, products to restock).
-  const counts = await getAdminNavCounts().catch(() => undefined);
+  // Badge counts on the rail (orders to process, products to restock) and the reminders beside the search bar.
+  const [counts, reminders] = await Promise.all([
+    getAdminNavCounts().catch(() => undefined),
+    getAdminReminderCounts().catch(() => undefined),
+  ]);
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
@@ -41,7 +44,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       {/* min-w-0 lets the content area shrink to the screen width; without it a wide
           table pushes the whole page sideways instead of scrolling inside its own box. */}
       <main className="min-w-0 flex-1 bg-muted/30 p-4 sm:p-6 print:bg-white print:p-0">
-        <AdminSearchBar />
+        <AdminTopBar reminders={reminders} />
         <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
           <AdminGate>{children}</AdminGate>
         </Suspense>

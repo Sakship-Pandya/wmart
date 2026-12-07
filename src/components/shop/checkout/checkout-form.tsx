@@ -52,7 +52,7 @@ export function CheckoutForm({ initial, source = "cart" }: { initial?: CheckoutI
       <input type="hidden" name="source" value={source} />
 
       <section className="space-y-3.5">
-        <h2 className="text-lg font-bold">Contact</h2>
+        <h2 className="text-xl font-bold">Contact</h2>
         <Field id="checkout-email" label="Email address" error={err("email")}>
           <TextInput id="checkout-email" name="email" type="email" autoComplete="email" defaultValue={state.values?.email ?? initial?.email} invalid={!!err("email")} />
         </Field>
@@ -60,7 +60,7 @@ export function CheckoutForm({ initial, source = "cart" }: { initial?: CheckoutI
       </section>
 
       <section className="space-y-3.5">
-        <h2 className="text-lg font-bold">Shipping address</h2>
+        <h2 className="text-xl font-bold">Shipping address</h2>
         <AddressPicker prefix="shipping" addresses={addresses} state={state} newInitial={initial?.contact} />
       </section>
 
@@ -77,14 +77,14 @@ export function CheckoutForm({ initial, source = "cart" }: { initial?: CheckoutI
         </label>
         {!billingSame && (
           <div className="space-y-3.5 animate-in fade-in slide-in-from-top-2 duration-300 motion-reduce:animate-none">
-            <h2 className="text-lg font-bold">Billing address</h2>
+            <h2 className="text-xl font-bold">Billing address</h2>
             <AddressPicker prefix="billing" addresses={addresses} defaultId={initial?.billingId} state={state} newInitial={initial?.contact} />
           </div>
         )}
       </section>
 
       <section className="space-y-3.5">
-        <h2 className="text-lg font-bold">Payment</h2>
+        <h2 className="text-xl font-bold">Payment</h2>
         <div role="radiogroup" aria-label="Payment method" className="grid gap-3 sm:grid-cols-2">
           {paymentOptions.map((o) => (
             <label

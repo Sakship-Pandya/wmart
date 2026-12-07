@@ -16,7 +16,7 @@ export default function NotFound() {
           <SearchX className="size-8" />
         </span>
         <p className="mt-6 text-sm font-semibold uppercase tracking-wider text-brand">Error 404</p>
-        <h1 className="mt-2 text-3xl font-bold">We couldn&apos;t find that page</h1>
+        <h1 className="mt-2 text-4xl font-bold">We couldn&apos;t find that page</h1>
         <p className="mt-3 max-w-md text-muted-foreground">
           The link may be old or mistyped. Search for your laptop model or part number, or head back to the shop.
         </p>

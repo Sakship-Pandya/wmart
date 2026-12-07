@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { adminProductWhere, type ProductStatusFilter } from "@/lib/admin-product-filter";
 import { productSchema, generateSlug, type ProductFormValues } from "@/lib/validations/product";
+import { GST_RATES } from "@/lib/validations/catalogue";
 import type { Prisma } from "@/generated/prisma/client";
 
 // Admin server actions (owned by the admin-panel developer).
@@ -55,7 +56,7 @@ export async function createProduct(input: ProductFormValues) {
       mrp: mrpInPaise,
       price: priceInPaise,
       hsnCode: validated.hsnCode?.trim() || null,
-      gstRate: 18, // Fixed to 18%
+      gstRate: (GST_RATES as readonly number[]).includes(validated.gstRate) ? validated.gstRate : 18,
       stock: validated.stock,
       isOriginal: validated.isOriginal,
       isActive: validated.isActive,
@@ -148,7 +149,7 @@ export async function updateProduct(productId: string, input: ProductFormValues)
         mrp: mrpInPaise,
         price: priceInPaise,
         hsnCode: validated.hsnCode?.trim() || null,
-        gstRate: 18, // Fixed to 18%
+        gstRate: (GST_RATES as readonly number[]).includes(validated.gstRate) ? validated.gstRate : 18,
         stock: validated.stock,
         isOriginal: validated.isOriginal,
         isActive: validated.isActive,

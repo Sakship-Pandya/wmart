@@ -4,6 +4,7 @@ import { Plus, TicketPercent } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ClickableRow } from "@/components/admin/shared/clickable-row";
 import { ListFilters } from "@/components/admin/shared/list-filters";
 import { StatusPill } from "@/components/admin/shared/status-pill";
 import { CouponRowActions } from "@/components/admin/coupons/coupon-row-actions";
@@ -24,7 +25,7 @@ export default function AdminCouponsPage({ searchParams }: { searchParams: Searc
         <div>
           <div className="flex items-center gap-2">
             <TicketPercent className="size-6 text-brand" />
-            <h1 className="text-2xl font-bold tracking-tight">Coupons</h1>
+            <h1 className="text-3xl font-bold tracking-tight">Coupons</h1>
           </div>
           <p className="text-sm text-muted-foreground">Discount codes customers can apply in the cart.</p>
         </div>
@@ -71,7 +72,7 @@ async function CouponsContent({ searchParams }: { searchParams: SearchParams }) 
         ))}
       </nav>
 
-      <ListFilters placeholder="Search by coupon code" keep={["state"]} />
+      <ListFilters placeholder="Search by coupon code" />
 
       <div className="overflow-hidden rounded-lg border bg-card">
         <Table>
@@ -91,14 +92,14 @@ async function CouponsContent({ searchParams }: { searchParams: SearchParams }) 
               <TableRow>
                 <TableCell colSpan={7} className="py-12 text-center text-sm text-muted-foreground">
                   No coupons here yet.{" "}
-                  <Link href="/admin/coupons/new" className="text-brand hover:underline">Create one</Link>
+                  <Link href="/admin/coupons/new" className="text-brand">Create one</Link>
                 </TableCell>
               </TableRow>
             ) : (
               coupons.map((c) => (
-                <TableRow key={c.id}>
+                <ClickableRow key={c.id} href={`/admin/coupons/${c.id}/edit`}>
                   <TableCell>
-                    <Link href={`/admin/coupons/${c.id}/edit`} className="font-mono font-semibold text-brand hover:underline">
+                    <Link href={`/admin/coupons/${c.id}/edit`} className="font-mono font-semibold text-brand">
                       {c.code}
                     </Link>
                     {/* Phones: discount and usage under the code. */}
@@ -133,7 +134,7 @@ async function CouponsContent({ searchParams }: { searchParams: SearchParams }) 
                   <TableCell>
                     <CouponRowActions id={c.id} code={c.code} isActive={c.isActive} />
                   </TableCell>
-                </TableRow>
+                </ClickableRow>
               ))
             )}
           </TableBody>
