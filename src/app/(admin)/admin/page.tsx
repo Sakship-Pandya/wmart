@@ -433,8 +433,8 @@ async function DashboardContent() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-admin-rise style={{ "--rise-i": 10 } as React.CSSProperties}>
         <CatalogueLink href="/admin/products" icon={Package} label="Products" value={m.totalProducts} />
         <CatalogueLink href="/admin/products?status=active" icon={BadgeCheck} label="Active" value={m.activeProducts} accent />
-        <CatalogueLink href="/admin/brands" icon={Tags} label="Brands" value={m.totalBrands} />
-        <CatalogueLink href="/admin/categories" icon={Layers} label="Categories" value={m.totalCategories} />
+        <CatalogueLink href="/admin/catalogue?tab=brands" icon={Tags} label="Brands" value={m.totalBrands} />
+        <CatalogueLink href="/admin/catalogue?tab=categories" icon={Layers} label="Categories" value={m.totalCategories} />
       </div>
     </div>
   );

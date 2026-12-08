@@ -6,16 +6,15 @@ import {
   Upload,
   Users,
   TicketPercent,
-  Tag,
 } from "lucide-react";
 
 // Admin navigation, shared by the desktop sidebar, the phone drawer and the search bar.
-// Links and order are unchanged; `section` only groups them visually in the sidebar.
+// `section` only groups the links visually in the sidebar. Categories and brands share one page
+// (dev-ui's /admin/catalogue, with a Categories / Brands switch).
 export const adminNavItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, section: "Overview" },
   { href: "/admin/products", label: "Products", icon: Package, section: "Catalogue" },
-  { href: "/admin/categories", label: "Categories", icon: Layers, section: "Catalogue" },
-  { href: "/admin/brands", label: "Brands", icon: Tag, section: "Catalogue" },
+  { href: "/admin/catalogue", label: "Categories & brands", icon: Layers, section: "Catalogue" },
   { href: "/admin/orders", label: "Orders", icon: ShoppingBag, section: "Sales" },
   { href: "/admin/customers", label: "Customers", icon: Users, section: "Sales" },
   { href: "/admin/coupons", label: "Coupons", icon: TicketPercent, section: "Sales" },
@@ -24,11 +23,6 @@ export const adminNavItems = [
 
 /** Other sections that belong to a nav item (the add / edit pages of categories and brands). */
 const ALSO_ACTIVE: Partial<Record<string, string[]>> = { "/admin/catalogue": ["/admin/categories", "/admin/brands"] };
-
-export function isNavActive(href: string, pathname: string): boolean {
-  if (href === "/admin") return pathname === "/admin";
-  return [href, ...(ALSO_ACTIVE[href] ?? [])].some((h) => pathname === h || pathname.startsWith(`${h}/`));
-}
 
 export type AdminNavHref = (typeof adminNavItems)[number]["href"];
 export type AdminNavBadge = { value: number; label: string; tone: string };
@@ -48,9 +42,13 @@ export function adminNavBadges(counts?: AdminNavCounts): Partial<Record<AdminNav
     : {};
 }
 
-/** Is `href` the page being shown? Dashboard only matches exactly; others match their sub-pages too. */
+/**
+ * Is `href` the page being shown? Dashboard only matches exactly; others match their sub-pages too,
+ * and "Categories & brands" also stays lit on the category / brand add and edit pages.
+ */
 export function isActiveNav(href: string, pathname: string): boolean {
-  return href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
+  if (href === "/admin") return pathname === "/admin";
+  return [href, ...(ALSO_ACTIVE[href] ?? [])].some((h) => pathname === h || pathname.startsWith(`${h}/`));
 }
 
 /** Title for the top bar, from the URL. */
@@ -62,6 +60,10 @@ export function adminPageTitle(pathname: string): string {
   if (/^\/admin\/products\/[^/]+\/edit$/.test(pathname)) return "Edit product";
   if (pathname === "/admin/coupons/new") return "Add coupon";
   if (/^\/admin\/coupons\/[^/]+\/edit$/.test(pathname)) return "Edit coupon";
+  if (pathname === "/admin/categories/new") return "Add category";
+  if (/^\/admin\/categories\/[^/]+$/.test(pathname)) return "Edit category";
+  if (pathname === "/admin/brands/new") return "Add brand";
+  if (/^\/admin\/brands\/[^/]+$/.test(pathname)) return "Edit brand";
   const item = [...adminNavItems].reverse().find((i) => isActiveNav(i.href, pathname));
   return item?.label ?? "Admin";
 }
