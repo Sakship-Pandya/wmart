@@ -41,7 +41,7 @@ export function ShopByPanel({ brands }: { brands: ShopByItem[] }) {
   return (
     <section aria-labelledby={`${id}-title`} className="rounded-3xl border bg-muted/40 p-4 sm:p-7">
       <div className="flex items-center justify-between gap-4">
-        <h2 id={`${id}-title`} className="text-xl font-bold text-heading sm:text-2xl">
+        <h2 id={`${id}-title`} className="text-3xl font-bold text-heading">
           Shop by brand
         </h2>
         {rest.length > 0 && (

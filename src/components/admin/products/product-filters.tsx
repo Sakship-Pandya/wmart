@@ -1,9 +1,10 @@
 "use client";
 
 import { useTransition } from "react";
+import { searchFieldBox, searchFieldButton, searchFieldIcon, searchFieldInput } from "@/components/admin/shared/search-field";
+import { cn } from "@/lib/utils";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { Search, X, Filter } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { Search, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AdminSelect } from "@/components/admin/shared/admin-select";
 
@@ -49,13 +50,6 @@ export function ProductFilters({ brands, categories }: ProductFiltersProps) {
   const currentStatus = searchParams.get("status") ?? "all";
   const currentSort = searchParams.get("sort") ?? "newest";
 
-  const hasFilters = Boolean(
-    currentQ ||
-    currentBrand ||
-    currentCategory ||
-    (currentStatus && currentStatus !== "all") ||
-    (currentSort && currentSort !== "newest")
-  );
 
   function updateFilter(updates: Record<string, string | null>) {
     const params = new URLSearchParams(searchParams.toString());
@@ -85,49 +79,32 @@ export function ProductFilters({ brands, categories }: ProductFiltersProps) {
     updateFilter({ q });
   }
 
-  function handleClearAll() {
-    startTransition(() => {
-      router.push(pathname);
-    });
-  }
 
   return (
     <div className="space-y-3 rounded-lg border bg-card p-4 shadow-xs">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         {/* Search Bar */}
-        <form onSubmit={handleSearchSubmit} className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
+        <form onSubmit={handleSearchSubmit} className={cn(searchFieldBox, "flex-1")}>
+          <Search className={searchFieldIcon} aria-hidden />
+          <input
+            type="search"
             name="q"
             defaultValue={currentQ}
             placeholder="Search by title, part number (e.g. HS04), or laptop model..."
-            className="pl-9 pr-16"
+            aria-label="Search products"
+            className={searchFieldInput}
           />
           <Button
             type="submit"
             size="sm"
             variant="ghost"
             disabled={isPending}
-            className="absolute right-1 top-1/2 -translate-y-1/2 h-7 px-2.5 text-xs"
+            className={searchFieldButton}
           >
             Search
           </Button>
         </form>
 
-        {/* Clear Filters Button */}
-        {hasFilters && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={handleClearAll}
-            disabled={isPending}
-            className="h-9 gap-1 text-muted-foreground hover:text-foreground self-start md:self-auto"
-          >
-            <X className="size-4" />
-            Clear filters
-          </Button>
-        )}
       </div>
 
       {/* Filter Dropdowns */}

@@ -113,7 +113,7 @@ dell-65w-adapter,Dell 65W Laptop Charger,<p>Original charger</p>,Dell,Laptop Ada
       {/* Upload Zone */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2">
             <Upload className="size-4 text-brand" />
             Upload Product CSV
           </CardTitle>
@@ -227,7 +227,7 @@ dell-65w-adapter,Dell 65W Laptop Charger,<p>Original charger</p>,Dell,Laptop Ada
         <Card className="border-brand/20 shadow-xs">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-base flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2">
                 <CheckCircle2 className="size-5 text-success" />
                 Import Summary
               </CardTitle>
@@ -294,7 +294,7 @@ dell-65w-adapter,Dell 65W Laptop Charger,<p>Original charger</p>,Dell,Laptop Ada
       {/* Guide Info Card */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2">
             <Layers className="size-4 text-muted-foreground" />
             How Bulk Import Works
           </CardTitle>
@@ -307,7 +307,7 @@ dell-65w-adapter,Dell 65W Laptop Charger,<p>Original charger</p>,Dell,Laptop Ada
             &bull; <strong>Safe Re-runs (Upsert):</strong> Products are matched by handle/slug. Re-running the import updates pricing, stock, part numbers, and images without duplicating products.
           </p>
           <p>
-            &bull; <strong>SEO Redirection preservation:</strong> Original store URLs (e.g. <code className="bg-muted px-1 py-0.5 rounded">/products/hp-hs04-battery</code> from Shopify or <code className="bg-muted px-1 py-0.5 rounded">/product/hp-hs04/</code> from WooCommerce) are stored in the product record for automatic 301 redirects to maintain your Google rankings.
+            &bull; <strong>SEO Redirection preservation:</strong> Original Shopify and WooCommerce store URLs are stored in the product record for automatic 301 redirects to maintain your Google rankings.
           </p>
         </CardContent>
       </Card>

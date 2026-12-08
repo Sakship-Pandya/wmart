@@ -30,7 +30,7 @@ export default async function PolicyPage({ params }: PageProps<"/pages/[slug]">)
         <div className="space-y-6 leading-relaxed text-muted-foreground">
           {policy.sections.map((s, i) => (
             <section key={i} className="space-y-3">
-              {s.heading && <h2 className="pt-2 text-lg font-bold">{s.heading}</h2>}
+              {s.heading && <h2 className="pt-2 text-xl font-bold">{s.heading}</h2>}
               {s.paragraphs?.map((p) => <p key={p}>{p}</p>)}
               {s.bullets && (
                 <ul className="space-y-1.5 pl-5 marker:text-brand [list-style:disc]">

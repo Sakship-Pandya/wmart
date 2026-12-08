@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { BackLink } from "@/components/ui/back-link";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/shop/breadcrumbs";
@@ -17,7 +18,8 @@ export default function ResetPasswordPage({ searchParams }: PageProps<"/reset-pa
     <div className="space-y-8">
       <div className="space-y-3">
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "My account", href: "/login" }, { label: "New password" }]} />
-        <h1 className="text-3xl font-bold">Choose a new password</h1>
+        <BackLink href="/login">login</BackLink>
+        <h1 className="text-4xl font-bold">Choose a new password</h1>
       </div>
       <section className="max-w-lg rounded-2xl border p-6 sm:p-8">
         <Suspense fallback={<Skeleton className="h-48 rounded-2xl" />}>
@@ -36,7 +38,7 @@ async function ResetBody({ searchParams }: { searchParams: PageProps<"/reset-pas
     return (
       <div className="space-y-4">
         <p className="text-muted-foreground">This reset link has expired or was already used.</p>
-        <Link href="/forgot-password" className="inline-block font-medium text-brand hover:underline">
+        <Link href="/forgot-password" className="inline-block font-medium text-brand">
           Ask for a new link →
         </Link>
       </div>

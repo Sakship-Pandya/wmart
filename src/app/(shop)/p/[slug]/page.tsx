@@ -183,7 +183,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
       <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
         <div className="min-w-0 space-y-8">
           <section aria-labelledby="desc-heading" className="space-y-3">
-            <h2 id="desc-heading" className="text-xl font-bold">Description</h2>
+            <h2 id="desc-heading" className="text-2xl font-bold">Description</h2>
             {product.description ? (
               <p className="whitespace-pre-line leading-relaxed text-muted-foreground">{product.description}</p>
             ) : (
@@ -193,7 +193,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
 
           {product.partNumbers.length > 0 && (
             <section aria-labelledby="parts-heading" className="space-y-3">
-              <h2 id="parts-heading" className="text-xl font-bold">Compatible part numbers</h2>
+              <h2 id="parts-heading" className="text-2xl font-bold">Compatible part numbers</h2>
               <ul className="flex flex-wrap gap-2">
                 {product.partNumbers.map((p) => (
                   <li key={p.id}>
@@ -208,7 +208,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
 
           {product.compatibleWith.length > 0 && (
             <section aria-labelledby="models-heading" className="space-y-3">
-              <h2 id="models-heading" className="text-xl font-bold">Compatible laptop models</h2>
+              <h2 id="models-heading" className="text-2xl font-bold">Compatible laptop models</h2>
               <ul className="grid gap-x-6 gap-y-1.5 text-sm text-heading sm:grid-cols-2">
                 {product.compatibleWith.map((m) => (
                   <li key={m.id} className="flex items-center gap-2">
@@ -221,7 +221,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
         </div>
 
         <section aria-labelledby="spec-heading" className="h-fit rounded-2xl bg-muted p-5">
-          <h2 id="spec-heading" className="mb-3 text-xl font-bold">Specification</h2>
+          <h2 id="spec-heading" className="mb-3 text-2xl font-bold">Specification</h2>
           <dl className="divide-y divide-border text-sm">
             {specs.map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4 py-2.5">
@@ -236,8 +236,8 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
       {related.length > 0 && (
         <section aria-labelledby="related-heading" className="space-y-5">
           <div className="flex items-end justify-between gap-4">
-            <h2 id="related-heading" className="text-2xl font-bold">You may also like</h2>
-            <Link href={`/c/${product.category.slug}`} className="text-sm font-medium text-brand hover:underline">
+            <h2 id="related-heading" className="text-3xl font-bold">You may also like</h2>
+            <Link href={`/c/${product.category.slug}`} className="text-sm font-medium text-brand">
               View all {product.category.name}
             </Link>
           </div>

@@ -45,7 +45,7 @@ export default function HomePage() {
       <CompatibilityBanner />
 
       <section className="space-y-5">
-        <h2 className="text-2xl font-bold">Products</h2>
+        <h2 className="text-3xl font-bold">Products</h2>
         <Suspense fallback={<ProductGridSkeleton count={8} />}>
           <HomeProductTabs />
         </Suspense>

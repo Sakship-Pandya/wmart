@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { NoProducts } from "@/components/shop/no-products";
 import { ProductListing, ProductListingSkeleton } from "@/components/shop/listing/product-listing";
@@ -6,6 +7,16 @@ import { titleFromSlug } from "@/lib/site";
 
 // Category page, e.g. /c/laptop-batteries – filters, sorting and pages like the old site.
 // If the category is empty or not in the database yet, a friendly message is shown instead of a 404.
+export async function generateMetadata({ params }: PageProps<"/c/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const item = await getCategoryBySlug(slug);
+  const name = item?.name ?? titleFromSlug(slug);
+  return {
+    title: item?.seoTitle ? { absolute: item.seoTitle } : name,
+    description: item?.seoDescription || `Shop ${name} at WMart.`,
+  };
+}
+
 export default function CategoryPage({ params, searchParams }: PageProps<"/c/[slug]">) {
   return (
     <Suspense fallback={<ProductListingSkeleton />}>

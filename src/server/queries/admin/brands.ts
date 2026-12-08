@@ -24,3 +24,9 @@ export async function getAdminBrands(query?: string) {
   });
 }
 
+
+/** One brand for its Edit page, with how many products use it. */
+export async function getAdminBrand(id: string) {
+  await requireAdmin();
+  return db.brand.findUnique({ where: { id }, include: { _count: { select: { products: true } } } });
+}

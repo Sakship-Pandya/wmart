@@ -117,7 +117,7 @@ export function NavMenus({ categories, brands }: { categories: NavCategory[]; br
                   ))}
                 </ul>
               </div>
-              <Link href={`/c/${c.slug}?sort=discount`} onClick={close} className="flex items-center gap-1 px-2.5 text-sm font-semibold text-sale hover:underline">
+              <Link href={`/c/${c.slug}?sort=discount`} onClick={close} className="flex items-center gap-1 px-2.5 text-sm font-semibold text-sale">
                 Biggest discounts <ArrowRight className="size-3.5" aria-hidden />
               </Link>
             </div>,

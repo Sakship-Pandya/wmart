@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BackLink } from "@/components/ui/back-link";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/shop/breadcrumbs";
 import { ForgotPasswordForm } from "@/components/shop/auth/forgot-password-form";
@@ -15,7 +16,8 @@ export default function ForgotPasswordPage() {
         <Breadcrumbs
           items={[{ label: "Home", href: "/" }, { label: "My account", href: "/login" }, { label: "Lost password" }]}
         />
-        <h1 className="text-3xl font-bold">Lost password</h1>
+        <BackLink href="/login">login</BackLink>
+        <h1 className="text-4xl font-bold">Lost password</h1>
       </div>
       <section className="max-w-lg rounded-2xl border p-6 sm:p-8">
         <p className="mb-6 text-muted-foreground">
@@ -25,8 +27,8 @@ export default function ForgotPasswordPage() {
         <ForgotPasswordForm />
         <p className="mt-6 text-sm text-muted-foreground">
           Remembered it?{" "}
-          <Link href="/login" className="font-medium text-brand hover:underline">
-            Back to login
+          <Link href="/login" className="font-medium text-brand">
+            Log in
           </Link>
         </p>
       </section>

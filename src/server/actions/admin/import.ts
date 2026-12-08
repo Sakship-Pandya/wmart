@@ -412,8 +412,7 @@ export async function importProductsCsvAction(csvContent: string): Promise<Impor
   }
 
   revalidatePath("/admin/products");
-  revalidatePath("/admin/categories");
-  revalidatePath("/admin/brands");
+  revalidatePath("/admin/catalogue");
   revalidatePath("/(shop)", "layout");
 
   return {

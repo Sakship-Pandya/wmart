@@ -18,7 +18,7 @@ export function NoProducts({
       <div className="flex size-14 items-center justify-center rounded-full bg-background text-brand">
         <PackageSearch className="size-7" />
       </div>
-      <h2 className="mt-4 text-xl font-bold">{title}</h2>
+      <h2 className="mt-4 text-2xl font-bold">{title}</h2>
       <p className="mt-2 max-w-md text-muted-foreground">{message}</p>
 
       <div className="mt-6 w-full max-w-md text-left">

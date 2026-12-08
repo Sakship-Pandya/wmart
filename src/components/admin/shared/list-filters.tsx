@@ -1,9 +1,10 @@
 "use client";
 
 import { useTransition } from "react";
+import { searchFieldBox, searchFieldButton, searchFieldIcon, searchFieldInput } from "@/components/admin/shared/search-field";
+import { cn } from "@/lib/utils";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { Search, X } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AdminSelect } from "@/components/admin/shared/admin-select";
 
@@ -18,16 +19,13 @@ export interface FilterSelect {
 
 /**
  * Search box + dropdown filters that keep their state in the URL, like the products page.
- * Params listed in `keep` (e.g. the status tab) survive "Clear filters".
  */
 export function ListFilters({
   placeholder,
   selects = [],
-  keep = [],
 }: {
   placeholder: string;
   selects?: FilterSelect[];
-  keep?: string[];
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -35,8 +33,6 @@ export function ListFilters({
   const [isPending, startTransition] = useTransition();
 
   const currentQ = searchParams.get("q") ?? "";
-  const hasFilters =
-    !!currentQ || selects.some((s) => (searchParams.get(s.param) ?? s.defaultValue ?? "") !== (s.defaultValue ?? ""));
 
   function push(params: URLSearchParams) {
     params.delete("page");
@@ -51,32 +47,24 @@ export function ListFilters({
     push(params);
   }
 
-  function clearAll() {
-    const params = new URLSearchParams();
-    for (const k of keep) {
-      const v = searchParams.get(k);
-      if (v) params.set(k, v);
-    }
-    push(params);
-  }
 
   return (
     <div className="flex flex-col gap-3 rounded-lg border bg-card p-3 shadow-xs md:flex-row md:items-center">
       <form
-        className="relative flex-1"
+        className={cn(searchFieldBox, "flex-1")}
         onSubmit={(e) => {
           e.preventDefault();
           setParam("q", String(new FormData(e.currentTarget).get("q") ?? "").trim());
         }}
       >
-        <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input key={currentQ} name="q" defaultValue={currentQ} placeholder={placeholder} className="pl-9 pr-16" />
+        <Search className={searchFieldIcon} aria-hidden />
+        <input key={currentQ} type="search" name="q" defaultValue={currentQ} placeholder={placeholder} aria-label={placeholder} className={searchFieldInput} />
         <Button
           type="submit"
           size="sm"
           variant="ghost"
           disabled={isPending}
-          className="absolute right-1 top-1/2 h-7 -translate-y-1/2 px-2.5 text-xs"
+          className={searchFieldButton}
         >
           Search
         </Button>
@@ -95,19 +83,6 @@ export function ListFilters({
             options={s.options}
           />
         ))}
-        {hasFilters && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={clearAll}
-            disabled={isPending}
-            className="h-8 gap-1 text-muted-foreground hover:text-foreground"
-          >
-            <X className="size-4" />
-            Clear
-          </Button>
-        )}
       </div>
     </div>
   );

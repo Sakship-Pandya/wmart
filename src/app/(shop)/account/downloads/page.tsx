@@ -52,7 +52,7 @@ function DownloadsTable({ downloads }: { downloads: CustomerDownload[] }) {
           {downloads.map((d) => (
             <TableRow key={d.id}>
               <TableCell className="whitespace-normal">
-                <Link href={`/p/${d.productSlug}`} className="font-medium hover:underline">
+                <Link href={`/p/${d.productSlug}`} className="font-medium">
                   {d.productTitle}
                 </Link>
               </TableCell>

@@ -62,7 +62,7 @@ async function CheckoutContents({ searchParams }: { searchParams: PageProps<"/ch
         <span className="flex size-14 items-center justify-center rounded-full bg-background text-brand">
           <ShoppingCart className="size-7" />
         </span>
-        <h2 className="mt-4 text-xl font-bold">{buyNow ? "Nothing to buy right now" : "Your cart is empty"}</h2>
+        <h2 className="mt-4 text-2xl font-bold">{buyNow ? "Nothing to buy right now" : "Your cart is empty"}</h2>
         <p className="mt-2 max-w-md text-muted-foreground">
           {buyNow ? "Open a product and click Buy Now again." : "Add a product to your cart before checking out."}
         </p>
@@ -79,8 +79,8 @@ async function CheckoutContents({ searchParams }: { searchParams: PageProps<"/ch
 
       <aside className="space-y-5 rounded-2xl bg-muted p-6 lg:sticky lg:top-[calc(var(--header-h,0px)+1.5rem)]">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold">Your order</h2>
-          {!buyNow && <Link href="/cart" className="text-sm font-medium text-brand hover:underline">Edit cart</Link>}
+          <h2 className="text-xl font-bold">Your order</h2>
+          {!buyNow && <Link href="/cart" className="text-sm font-medium text-brand">Edit cart</Link>}
         </div>
         <ul className="space-y-3">
           {cart.lines.map((line) => (

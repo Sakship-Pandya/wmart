@@ -43,7 +43,7 @@ export function LoginForm({ next }: { next?: string }) {
           <input type="checkbox" name="rememberMe" className="size-4 accent-brand" />
           Remember me
         </label>
-        <Link href="/forgot-password" className="font-medium text-brand hover:underline">
+        <Link href="/forgot-password" className="font-medium text-brand">
           Lost your password?
         </Link>
       </div>

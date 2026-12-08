@@ -84,7 +84,7 @@ export function CouponForm({ initial }: { initial?: CouponInitial }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <section className="space-y-4 rounded-lg border bg-card p-5">
-        <h2 className="font-semibold">Coupon</h2>
+        <h2 className="text-lg font-semibold">Coupon</h2>
         <div className="space-y-1.5">
           <Label htmlFor="code">Coupon code</Label>
           <div className="flex gap-2">
@@ -126,7 +126,7 @@ export function CouponForm({ initial }: { initial?: CouponInitial }) {
       </section>
 
       <section className="space-y-4 rounded-lg border bg-card p-5">
-        <h2 className="font-semibold">Conditions</h2>
+        <h2 className="text-lg font-semibold">Conditions</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="minOrderValue">Minimum order (₹)</Label>

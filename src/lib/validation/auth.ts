@@ -10,6 +10,8 @@ export const loginSchema = z.object({
 });
 
 export const registerSchema = z.object({
+  firstName: z.string().trim().min(1, "Enter your first name.").max(50, "Use 50 characters or fewer."),
+  lastName: z.string().trim().min(1, "Enter your last name.").max(50, "Use 50 characters or fewer."),
   email: z.email("Enter a valid email address.").trim().toLowerCase(),
   password: z
     .string()

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import { BackLink } from "@/components/ui/back-link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, ArrowLeft } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TaxInvoice } from "@/components/invoice/tax-invoice";
 import { GenerateInvoiceButton, PrintInvoiceButton } from "@/components/admin/orders/invoice-buttons";
@@ -25,9 +25,7 @@ async function InvoiceContent({ params }: { params: Promise<{ id: string }> }) {
   if (!order) notFound();
 
   const back = (
-    <Link href={`/admin/orders/${order.id}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-      <ArrowLeft className="size-4" /> Order {formatOrderNumber(order.orderNumber)}
-    </Link>
+    <BackLink href={`/admin/orders/${order.id}`}>Order {formatOrderNumber(order.orderNumber)}</BackLink>
   );
 
   if (!order.invoiceNumber) {
@@ -36,7 +34,7 @@ async function InvoiceContent({ params }: { params: Promise<{ id: string }> }) {
       <div className="mx-auto max-w-xl space-y-4">
         {back}
         <div className="rounded-lg border bg-card p-6">
-          <h1 className="text-lg font-semibold">No invoice yet</h1>
+          <h1 className="text-xl font-semibold">No invoice yet</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {canIssue
               ? "This order doesn't have a GST invoice number yet. Generate one to print the invoice."
@@ -55,7 +53,7 @@ async function InvoiceContent({ params }: { params: Promise<{ id: string }> }) {
   const invoice = buildInvoice(order);
   const warnings = [
     !invoice.seller.gstin && "Your GSTIN is not set. Add SELLER_GSTIN to .env – an invoice without it is not a valid tax invoice.",
-    invoice.seller.gstin && !invoice.seller.gstinValid && `SELLER_GSTIN "${invoice.seller.gstin}" doesn't look like a valid GSTIN (15 characters, e.g. 24ABCDE1234F1Z5).`,
+    invoice.seller.gstin && !invoice.seller.gstinValid && `SELLER_GSTIN "${invoice.seller.gstin}" doesn't look like a valid GSTIN (it should be 15 characters).`,
     invoice.missingHsn && "Some items have no HSN code. Add HSN codes to those products (they are copied onto orders when placed).",
     !invoice.matchesOrderTotal && "The invoice total doesn't match the order total. Please report this.",
     order.status === "CANCELLED" && "This order was cancelled after the invoice was issued. Issue a credit note in your accounts.",

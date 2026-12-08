@@ -25,7 +25,7 @@ export function CompatibilityBanner() {
           <p className="inline-flex rounded-full bg-brand px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-foreground">
             Free compatibility check
           </p>
-          <h2 className="text-2xl font-bold leading-tight text-background sm:text-3xl">Not sure which part fits your laptop?</h2>
+          <h2 className="text-3xl font-bold leading-tight text-background sm:text-4xl">Not sure which part fits your laptop?</h2>
           <p className="text-background/75">Send us your laptop model or part number and we&apos;ll tell you exactly what to order.</p>
           <div className="flex flex-wrap gap-3">
             <a

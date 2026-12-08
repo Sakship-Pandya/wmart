@@ -128,7 +128,7 @@ export async function getListing(p: ListingParams) {
       : db.category.findMany({
           where: { products: { some: base } },
           select: { name: true, slug: true, _count: { select: { products: { where: base } } } },
-          orderBy: { name: "asc" },
+          orderBy: [{ position: "asc" }, { name: "asc" }],
         }),
     p.scope.brandSlug
       ? Promise.resolve([])

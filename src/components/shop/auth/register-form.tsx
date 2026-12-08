@@ -9,6 +9,8 @@ import { Field, FormMessage, PasswordInput, TextInput, firstError } from "./form
 /** `next` = page to return to after registering (e.g. /checkout). */
 export function RegisterForm({ next }: { next?: string }) {
   const [state, action, pending] = useActionState(register, initialAuthState);
+  const firstNameError = firstError(state, "firstName");
+  const lastNameError = firstError(state, "lastName");
   const emailError = firstError(state, "email");
   const passwordError = firstError(state, "password");
 
@@ -16,6 +18,30 @@ export function RegisterForm({ next }: { next?: string }) {
     <form action={action} noValidate className="space-y-3.5">
       <FormMessage state={state} />
       {next && <input type="hidden" name="next" value={next} />}
+      <div className="grid gap-3.5 sm:grid-cols-2">
+        <Field id="register-first-name" label="First name" error={firstNameError}>
+          <TextInput
+            id="register-first-name"
+            name="firstName"
+            autoComplete="given-name"
+            required
+            maxLength={50}
+            defaultValue={state.values?.firstName}
+            invalid={!!firstNameError}
+          />
+        </Field>
+        <Field id="register-last-name" label="Last name" error={lastNameError}>
+          <TextInput
+            id="register-last-name"
+            name="lastName"
+            autoComplete="family-name"
+            required
+            maxLength={50}
+            defaultValue={state.values?.lastName}
+            invalid={!!lastNameError}
+          />
+        </Field>
+      </div>
       <Field id="register-email" label="Email address" error={emailError}>
         <TextInput
           id="register-email"

@@ -27,6 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ClickableRow } from "@/components/admin/shared/clickable-row";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -186,7 +187,7 @@ export function ProductTable({ products, totalCount, filters }: ProductTableProp
         <div className="flex size-12 items-center justify-center rounded-full bg-muted">
           <AlertCircle className="size-6 text-muted-foreground" />
         </div>
-        <h3 className="mt-4 text-base font-semibold">No products found</h3>
+        <h3 className="mt-4 text-lg font-semibold">No products found</h3>
         <p className="mt-1 max-w-sm text-sm text-muted-foreground">
           No products matched your current search and filter criteria. Try clearing some filters or add a new product.
         </p>
@@ -213,15 +214,6 @@ export function ProductTable({ products, totalCount, filters }: ProductTableProp
                   ? "1 product selected"
                   : `${totalSelectedCount} products selected`}
               </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleClearSelection}
-                className="h-7 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-              >
-                <X className="size-3 mr-1" />
-                Clear
-              </Button>
             </div>
 
             <div className="flex items-center gap-2">
@@ -263,6 +255,17 @@ export function ProductTable({ products, totalCount, filters }: ProductTableProp
                   ? `Delete all (${effectiveTotal})`
                   : `Delete (${selectedIds.size})`}
               </Button>
+
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={handleClearSelection}
+                aria-label="Clear selection"
+                title="Clear selection"
+                className="size-8 cursor-pointer text-muted-foreground hover:bg-brand/10 hover:text-brand"
+              >
+                <X className="size-4" />
+              </Button>
             </div>
           </div>
 
@@ -273,7 +276,7 @@ export function ProductTable({ products, totalCount, filters }: ProductTableProp
               <button
                 type="button"
                 onClick={handleSelectAllAcrossPages}
-                className="font-semibold text-brand underline underline-offset-2 hover:text-brand/80 cursor-pointer"
+                className="font-semibold text-brand hover:text-brand/80 cursor-pointer"
               >
                 Select all {effectiveTotal} products {isFiltered ? "matching this filter" : "in your store"}
               </button>
@@ -370,7 +373,8 @@ export function ProductTable({ products, totalCount, filters }: ProductTableProp
               const isSelected = selectAllAcrossPages || selectedIds.has(product.id);
 
               return (
-                <TableRow
+                <ClickableRow
+                  href={`/admin/products/${product.id}/edit`}
                   key={product.id}
                   className={`hover:bg-muted/30 transition-colors ${
                     isSelected ? "bg-brand/5 hover:bg-brand/10" : ""
@@ -417,7 +421,7 @@ export function ProductTable({ products, totalCount, filters }: ProductTableProp
                         <Link
                           href={`/admin/products/${product.id}/edit`}
                           title={product.title}
-                          className="font-medium text-foreground hover:underline [overflow-wrap:anywhere]"
+                          className="font-medium text-foreground [overflow-wrap:anywhere]"
                         >
                           {shortenText(product.title)}
                         </Link>
@@ -504,7 +508,7 @@ export function ProductTable({ products, totalCount, filters }: ProductTableProp
                     ) : product.stock <= 10 ? (
                       <Badge
                         variant="outline"
-                        className="border-brand/40 text-brand bg-brand/5  text-[11px]"
+                        className="border-brand/40 text-brand bg-brand/5 text-[11px]"
                       >
                         Low: {product.stock}
                       </Badge>
@@ -532,7 +536,7 @@ export function ProductTable({ products, totalCount, filters }: ProductTableProp
                   <TableCell className="text-right">
                     <ProductRowActions product={product} />
                   </TableCell>
-                </TableRow>
+                </ClickableRow>
               );
             })}
           </TableBody>

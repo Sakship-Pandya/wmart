@@ -2,11 +2,11 @@ import {
   LayoutDashboard,
   Package,
   Layers,
-  Tag,
   ShoppingBag,
   Upload,
   Users,
   TicketPercent,
+  Tag,
 } from "lucide-react";
 
 // Admin navigation, shared by the desktop sidebar, the phone drawer and the search bar.
@@ -21,6 +21,14 @@ export const adminNavItems = [
   { href: "/admin/coupons", label: "Coupons", icon: TicketPercent, section: "Sales" },
   { href: "/admin/import", label: "Bulk import", icon: Upload, section: "Tools" },
 ] as const;
+
+/** Other sections that belong to a nav item (the add / edit pages of categories and brands). */
+const ALSO_ACTIVE: Partial<Record<string, string[]>> = { "/admin/catalogue": ["/admin/categories", "/admin/brands"] };
+
+export function isNavActive(href: string, pathname: string): boolean {
+  if (href === "/admin") return pathname === "/admin";
+  return [href, ...(ALSO_ACTIVE[href] ?? [])].some((h) => pathname === h || pathname.startsWith(`${h}/`));
+}
 
 export type AdminNavHref = (typeof adminNavItems)[number]["href"];
 export type AdminNavBadge = { value: number; label: string; tone: string };

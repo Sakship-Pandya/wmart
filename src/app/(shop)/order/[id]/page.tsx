@@ -73,7 +73,11 @@ async function OrderContent({
 
   return (
     <div className="space-y-6">
-      <PageHeader title={`Order ${number}`} crumbs={[{ label: "Home", href: "/" }, { label: `Order ${number}` }]} />
+      <PageHeader
+        title={`Order ${number}`}
+        crumbs={[{ label: "Home", href: "/" }, { label: `Order ${number}` }]}
+        back={{ href: "/account/orders", label: "Orders" }}
+      />
 
       {justPlaced && (
         <div className="flex gap-3 rounded-2xl border border-success/40 bg-success/10 p-5">
@@ -165,7 +169,7 @@ async function OrderContent({
                 <p>
                   {shipmentStatusLabel[shipment.status]} · AWB <span className="font-mono">{shipment.awb}</span>
                 </p>
-                <a href={delhiveryAwbUrl(shipment.awb)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-brand hover:underline">
+                <a href={delhiveryAwbUrl(shipment.awb)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-brand">
                   Track on Delhivery <ExternalLink className="size-3.5" />
                 </a>
               </>
@@ -179,7 +183,7 @@ async function OrderContent({
 
           <div className="space-y-2 rounded-2xl border p-5 text-sm">
             <p className="font-bold text-heading">Need help with this order?</p>
-            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="block font-medium text-brand hover:underline">
+            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="block font-medium text-brand">
               WhatsApp us
             </a>
             <a href={contact.phoneHref} className="flex items-center gap-1 text-muted-foreground hover:text-heading">
@@ -227,7 +231,7 @@ function NoAccess() {
   return (
     <div className="mx-auto max-w-lg space-y-4 rounded-2xl border p-8 text-center">
       <Lock className="mx-auto size-8 text-brand" />
-      <h1 className="text-xl font-bold text-heading">Sign in to see this order</h1>
+      <h1 className="text-2xl font-bold text-heading">Sign in to see this order</h1>
       <p className="text-sm text-muted-foreground">
         For your privacy, order details are shown only to the customer who placed the order. Sign in, or look up the order with its
         number and the email or mobile number used.

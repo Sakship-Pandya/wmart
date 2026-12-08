@@ -295,7 +295,7 @@ async function DashboardContent() {
                 {d.recentOrders.map((o) => (
                   <li key={o.id} className="flex items-start justify-between gap-3 px-5 py-3 text-sm">
                     <div className="min-w-0">
-                      <Link href={`/admin/orders/${o.id}`} className="font-semibold text-brand hover:underline">
+                      <Link href={`/admin/orders/${o.id}`} className="font-semibold text-brand">
                         {formatOrderNumber(o.orderNumber)}
                       </Link>
                       <p className="truncate text-gray-700">{asAddress(o.shippingAddress)?.fullName ?? o.email}</p>

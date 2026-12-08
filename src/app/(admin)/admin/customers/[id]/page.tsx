@@ -1,10 +1,12 @@
 import { Suspense } from "react";
+import { BackLink } from "@/components/ui/back-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Mail, Phone } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ClickableRow } from "@/components/admin/shared/clickable-row";
 import { StatusPill } from "@/components/admin/shared/status-pill";
 import { getAdminCustomer } from "@/server/queries/admin/customers";
 import { formatPrice } from "@/lib/format";
@@ -36,12 +38,10 @@ async function CustomerContent({ params }: { params: Promise<{ id: string }> }) 
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <Link href="/admin/customers" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="size-4" /> Customers
-        </Link>
+        <BackLink href="/admin/customers">Customers</BackLink>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-bold tracking-tight">{name}</h1>
-          <StatusPill tone={customer.passwordHash ? "info" : "neutral"} label={customer.passwordHash ? "Registered" : "Guest checkout"} />
+          <h1 className="text-3xl font-bold tracking-tight">{name}</h1>
+          <StatusPill tone={customer.passwordHash ? "info" : "neutral"} label={customer.passwordHash ? "Registered" : "No login"} />
         </div>
         <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
           <a href={`mailto:${customer.email}`} className="inline-flex items-center gap-1 hover:text-foreground">
@@ -90,9 +90,9 @@ async function CustomerContent({ params }: { params: Promise<{ id: string }> }) 
                   </TableRow>
                 ) : (
                   customer.orders.map((o) => (
-                    <TableRow key={o.id}>
+                    <ClickableRow key={o.id} href={`/admin/orders/${o.id}`}>
                       <TableCell className="pl-4">
-                        <Link href={`/admin/orders/${o.id}`} className="font-semibold text-brand hover:underline">
+                        <Link href={`/admin/orders/${o.id}`} className="font-semibold text-brand">
                           {formatOrderNumber(o.orderNumber)}
                         </Link>
                         <p className="text-xs text-muted-foreground">
@@ -108,7 +108,7 @@ async function CustomerContent({ params }: { params: Promise<{ id: string }> }) 
                         <span className="ml-1.5 text-xs text-muted-foreground">{o.paymentMethod === "COD" ? "COD" : "PayU"}</span>
                       </TableCell>
                       <TableCell className="pr-4 text-right font-semibold">{formatPrice(o.total)}</TableCell>
-                    </TableRow>
+                    </ClickableRow>
                   ))
                 )}
               </TableBody>

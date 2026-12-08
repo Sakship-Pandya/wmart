@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Albert_Sans, Geist_Mono } from "next/font/google";
+import { Albert_Sans, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
@@ -9,6 +9,12 @@ import "./globals.css";
 // Albert Sans is the font used on the old wmart.co.in site.
 const albertSans = Albert_Sans({
   variable: "--font-sans",
+  subsets: ["latin"],
+});
+
+// Plus Jakarta Sans for titles and headings: close to Albert Sans, a little rounder and bolder.
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
 });
 
@@ -30,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${albertSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${albertSans.variable} ${plusJakarta.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         {children}

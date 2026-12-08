@@ -35,7 +35,7 @@ async function CartContents() {
         <span className="flex size-14 items-center justify-center rounded-full bg-background text-brand">
           <ShoppingCart className="size-7" />
         </span>
-        <h2 className="mt-4 text-xl font-bold">Your cart is currently empty</h2>
+        <h2 className="mt-4 text-2xl font-bold">Your cart is currently empty</h2>
         <p className="mt-2 max-w-md text-muted-foreground">
           Find the right battery, adapter or cable by searching for your laptop model or part number.
         </p>
@@ -80,7 +80,7 @@ async function CartContents() {
       </ul>
 
       <aside className="space-y-5 rounded-2xl bg-muted p-6 lg:sticky lg:top-[calc(var(--header-h,0px)+1.5rem)]">
-        <h2 className="text-lg font-bold">Order summary</h2>
+        <h2 className="text-xl font-bold">Order summary</h2>
         <OrderSummaryTotals cart={cart} />
         <CouponForm applied={cart.coupon} />
         <Link

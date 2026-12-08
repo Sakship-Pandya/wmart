@@ -154,7 +154,7 @@ export function QuickView({ product, className }: { product: CardActionProduct; 
               <Link
                 href={`/p/${product.slug}`}
                 onClick={() => setOpen(false)}
-                className="outline-none group-hover:text-brand after:absolute after:inset-0 after:content-[''] focus-visible:underline"
+                className="outline-none group-hover:text-brand after:absolute after:inset-0 after:content-['']"
               >
                 {product.title}
               </Link>
