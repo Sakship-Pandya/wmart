@@ -7,6 +7,7 @@ import { Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AdminSelect } from "@/components/admin/shared/admin-select";
 import { createCoupon, updateCoupon } from "@/server/actions/admin/coupons";
 import type { CouponFormValues } from "@/lib/validations/coupon";
 
@@ -23,9 +24,6 @@ export interface CouponInitial {
   perCustomerLimit: number | null;
   isActive: boolean;
 }
-
-const fieldClass =
-  "h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Date -> "YYYY-MM-DD" in IST, for <input type="date">. */
 function toDateInput(d: Date | null): string {
@@ -101,10 +99,15 @@ export function CouponForm({ initial }: { initial?: CouponInitial }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="type">Discount type</Label>
-            <select id="type" className={fieldClass} value={type} onChange={(e) => setType(e.target.value as "PERCENT" | "FLAT")}>
-              <option value="PERCENT">Percentage discount</option>
-              <option value="FLAT">Fixed amount (₹)</option>
-            </select>
+            <AdminSelect
+              id="type"
+              value={type}
+              onValueChange={(v) => setType(v as "PERCENT" | "FLAT")}
+              options={[
+                { value: "PERCENT", label: "Percentage discount" },
+                { value: "FLAT", label: "Fixed amount (₹)" },
+              ]}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="value">{type === "PERCENT" ? "Discount (%)" : "Discount (₹)"}</Label>

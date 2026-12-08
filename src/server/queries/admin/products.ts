@@ -168,6 +168,8 @@ export async function getAdminDashboardSummary() {
       include: {
         brand: { select: { name: true } },
         category: { select: { name: true } },
+        // First photo, for the dashboard's stock-alert thumbnails (read-only).
+        images: { take: 1, orderBy: { position: "asc" }, select: { url: true } },
       },
     }),
   ]);

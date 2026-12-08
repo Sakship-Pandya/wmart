@@ -5,6 +5,26 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Search, X, Filter } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { AdminSelect } from "@/components/admin/shared/admin-select";
+
+const STATUS_OPTIONS = [
+  { value: "all", label: "All Statuses" },
+  { value: "active", label: "Active Only" },
+  { value: "inactive", label: "Inactive / Draft" },
+  { value: "in-stock", label: "In Stock" },
+  { value: "out-of-stock", label: "Out of Stock" },
+  { value: "low-stock", label: "Low Stock" },
+  { value: "needs-restock", label: "Needs Restock (low + out)" },
+];
+const SORT_OPTIONS = [
+  { value: "newest", label: "Newest Added" },
+  { value: "oldest", label: "Oldest Added" },
+  { value: "price-asc", label: "Price: Low to High" },
+  { value: "price-desc", label: "Price: High to Low" },
+  { value: "stock-desc", label: "Stock: High to Low" },
+  { value: "stock-asc", label: "Stock: Low to High" },
+  { value: "title-asc", label: "Title: A to Z" },
+];
 
 interface FilterOption {
   id: string;
@@ -118,68 +138,50 @@ export function ProductFilters({ brands, categories }: ProductFiltersProps) {
         </div>
 
         {/* Category Filter */}
-        <select
+        <AdminSelect
+          aria-label="Category"
+          size="sm"
+          className="w-auto min-w-36"
           value={currentCategory}
-          onChange={(e) => updateFilter({ category: e.target.value })}
+          onValueChange={(v) => updateFilter({ category: v })}
           disabled={isPending}
-          className="h-8 rounded-md border border-input bg-background px-2.5 text-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <option value="">All Categories</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.slug}>
-              {c.name}
-            </option>
-          ))}
-        </select>
+          options={[{ value: "", label: "All Categories" }, ...categories.map((c) => ({ value: c.slug, label: c.name }))]}
+        />
 
         {/* Brand Filter */}
-        <select
+        <AdminSelect
+          aria-label="Brand"
+          size="sm"
+          className="w-auto min-w-32"
           value={currentBrand}
-          onChange={(e) => updateFilter({ brand: e.target.value })}
+          onValueChange={(v) => updateFilter({ brand: v })}
           disabled={isPending}
-          className="h-8 rounded-md border border-input bg-background px-2.5 text-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <option value="">All Brands</option>
-          {brands.map((b) => (
-            <option key={b.id} value={b.slug}>
-              {b.name}
-            </option>
-          ))}
-        </select>
+          options={[{ value: "", label: "All Brands" }, ...brands.map((b) => ({ value: b.slug, label: b.name }))]}
+        />
 
         {/* Stock / Status Filter */}
-        <select
+        <AdminSelect
+          aria-label="Status"
+          size="sm"
+          className="w-auto min-w-36"
           value={currentStatus}
-          onChange={(e) => updateFilter({ status: e.target.value })}
+          onValueChange={(v) => updateFilter({ status: v })}
           disabled={isPending}
-          className="h-8 rounded-md border border-input bg-background px-2.5 text-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <option value="all">All Statuses</option>
-          <option value="active">Active Only</option>
-          <option value="inactive">Inactive / Draft</option>
-          <option value="in-stock">In Stock</option>
-          <option value="out-of-stock">Out of Stock</option>
-          <option value="low-stock">Low Stock</option>
-          <option value="needs-restock">Needs Restock (low + out)</option>
-        </select>
+          options={STATUS_OPTIONS}
+        />
 
         {/* Sort Filter */}
         <div className="ml-auto flex items-center gap-1.5">
           <span className="text-xs text-muted-foreground hidden sm:inline">Sort by:</span>
-          <select
+          <AdminSelect
+            aria-label="Sort by"
+            size="sm"
+            className="w-auto min-w-40"
             value={currentSort}
-            onChange={(e) => updateFilter({ sort: e.target.value })}
+            onValueChange={(v) => updateFilter({ sort: v })}
             disabled={isPending}
-            className="h-8 rounded-md border border-input bg-background px-2.5 text-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <option value="newest">Newest Added</option>
-            <option value="oldest">Oldest Added</option>
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
-            <option value="stock-desc">Stock: High to Low</option>
-            <option value="stock-asc">Stock: Low to High</option>
-            <option value="title-asc">Title: A to Z</option>
-          </select>
+            options={SORT_OPTIONS}
+          />
         </div>
       </div>
     </div>

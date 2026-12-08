@@ -24,7 +24,7 @@ const pages: Row[] = [
   { href: "/", title: "View store", detail: "Opens in a new tab", group: "Pages", icon: ExternalLink, newTab: true },
 ];
 
-export function AdminSearchBar() {
+export function AdminSearchBar({ className }: { className?: string }) {
   const router = useRouter();
   const listId = useId();
   const boxRef = useRef<HTMLDivElement>(null);
@@ -110,8 +110,8 @@ export function AdminSearchBar() {
   }
 
   return (
-    <div ref={boxRef} className="relative z-20 mb-5 w-full max-w-xl print:hidden">
-      <div className="flex h-11 items-center gap-2.5 rounded-2xl border bg-background px-4 shadow-xs transition focus-within:border-brand focus-within:ring-3 focus-within:ring-brand/20 hover:border-brand/50">
+    <div ref={boxRef} className={cn("relative z-20 w-full print:hidden", className)}>
+      <div className="flex h-11 items-center gap-3 rounded-xl border border-gray-200 bg-gray-50/80 px-4 transition focus-within:border-brand focus-within:bg-white focus-within:ring-3 focus-within:ring-brand/15 hover:border-gray-300">
         {loading ? (
           <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" aria-hidden />
         ) : (
@@ -154,6 +154,9 @@ export function AdminSearchBar() {
           autoComplete="off"
           className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
         />
+        <kbd className="hidden shrink-0 rounded-md border border-gray-200 bg-white px-1.5 py-0.5 font-sans text-[11px] font-medium text-gray-400 md:inline-block" aria-hidden>
+          Ctrl K
+        </kbd>
       </div>
 
       {showList && (
@@ -161,7 +164,7 @@ export function AdminSearchBar() {
           id={listId}
           role="listbox"
           aria-label="Search results"
-          className="absolute inset-x-0 top-full mt-2 max-h-[min(60vh,26rem)] overflow-y-auto rounded-2xl border bg-popover p-2 shadow-lg"
+          className="absolute inset-x-0 top-full mt-2 max-h-[min(60vh,28rem)] overflow-y-auto admin-glass p-1.5 text-popover-foreground animate-in fade-in-0 zoom-in-95 duration-150"
         >
           {rows.length === 0 && (
             <li className="px-3 py-6 text-center text-sm text-muted-foreground">
@@ -184,7 +187,7 @@ export function AdminSearchBar() {
                   onMouseMove={() => i !== current && setActive(i)}
                   onClick={() => go(row)}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm",
+                    "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors",
                     i === current ? "bg-brand/10 text-brand" : "text-heading",
                   )}
                 >

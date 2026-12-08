@@ -29,6 +29,7 @@ import { createProduct, updateProduct } from "@/server/actions/admin/products";
 import { BrandDialog } from "@/components/admin/brands/brand-dialog";
 import { CategoryDialog } from "@/components/admin/categories/category-dialog";
 import { getCategorySpecConfig } from "@/lib/category-specs";
+import { AdminSelect } from "@/components/admin/shared/admin-select";
 
 interface BrandOption {
   id: string;
@@ -348,18 +349,13 @@ export function ProductForm({ initialData, brands, categories }: ProductFormProp
                       New Category
                     </button>
                   </div>
-                  <select
+                  <AdminSelect
+                    aria-label="Product category"
+                    className="font-medium"
                     value={categoryId}
-                    onChange={(e) => setCategoryId(e.target.value)}
-                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring font-medium"
-                    required
-                  >
-                    {categoriesList.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
+                    onValueChange={setCategoryId}
+                    options={categoriesList.map((c) => ({ value: c.id, label: c.name }))}
+                  />
                 </div>
 
                 {/* Brand Selection */}
@@ -377,18 +373,13 @@ export function ProductForm({ initialData, brands, categories }: ProductFormProp
                       New Brand
                     </button>
                   </div>
-                  <select
+                  <AdminSelect
+                    aria-label="Brand / manufacturer"
+                    className="font-medium"
                     value={brandId}
-                    onChange={(e) => setBrandId(e.target.value)}
-                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring font-medium"
-                    required
-                  >
-                    {brandsList.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.name}
-                      </option>
-                    ))}
-                  </select>
+                    onValueChange={setBrandId}
+                    options={brandsList.map((b) => ({ value: b.id, label: b.name }))}
+                  />
                 </div>
               </div>
 

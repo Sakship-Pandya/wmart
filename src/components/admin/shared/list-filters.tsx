@@ -5,6 +5,7 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { AdminSelect } from "@/components/admin/shared/admin-select";
 
 export interface FilterSelect {
   /** URL search param name, e.g. "payment" */
@@ -83,20 +84,16 @@ export function ListFilters({
 
       <div className="flex flex-wrap items-center gap-2">
         {selects.map((s) => (
-          <select
+          <AdminSelect
             key={s.param}
             aria-label={s.label}
+            size="sm"
+            className="w-auto min-w-36"
             value={searchParams.get(s.param) ?? s.defaultValue ?? ""}
-            onChange={(e) => setParam(s.param, e.target.value, s.defaultValue)}
+            onValueChange={(v) => setParam(s.param, v, s.defaultValue)}
             disabled={isPending}
-            className="h-8 rounded-md border border-input bg-background px-2.5 text-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {s.options.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
+            options={s.options}
+          />
         ))}
         {hasFilters && (
           <Button
