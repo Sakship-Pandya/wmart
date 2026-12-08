@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ClickableRow } from "@/components/admin/shared/clickable-row";
 import {
   AlertTriangle,
   ArrowRight,
@@ -263,11 +264,9 @@ async function DashboardContent() {
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {d.recentOrders.map((o) => (
-                      <tr key={o.id} className="transition-colors hover:bg-gray-50/70">
+                      <ClickableRow key={o.id} href={`/admin/orders/${o.id}`} className="border-b-0 hover:bg-gray-50/70">
                         <td className="px-5 py-3 align-top">
-                          <Link href={`/admin/orders/${o.id}`} className="font-semibold text-brand hover:underline">
-                            {formatOrderNumber(o.orderNumber)}
-                          </Link>
+                          <span className="font-semibold text-gray-900">{formatOrderNumber(o.orderNumber)}</span>
                           <p className="text-xs whitespace-nowrap text-muted-foreground">{formatDateTimeIST(o.createdAt)}</p>
                         </td>
                         <td className="max-w-[14rem] px-3 py-3 align-top">
@@ -284,7 +283,7 @@ async function DashboardContent() {
                           </div>
                         </td>
                         <td className="px-5 py-3 text-right align-top font-semibold text-heading tabular-nums">{formatPrice(o.total)}</td>
-                      </tr>
+                      </ClickableRow>
                     ))}
                   </tbody>
                 </table>
@@ -293,11 +292,10 @@ async function DashboardContent() {
               {/* Phones: stacked rows */}
               <ul className="divide-y divide-gray-100 border-t border-gray-100 md:hidden">
                 {d.recentOrders.map((o) => (
-                  <li key={o.id} className="flex items-start justify-between gap-3 px-5 py-3 text-sm">
+                  <li key={o.id}>
+                    <Link href={`/admin/orders/${o.id}`} className="flex items-start justify-between gap-3 px-5 py-3 text-sm transition-colors hover:bg-gray-50/70">
                     <div className="min-w-0">
-                      <Link href={`/admin/orders/${o.id}`} className="font-semibold text-brand">
-                        {formatOrderNumber(o.orderNumber)}
-                      </Link>
+                      <p className="font-semibold text-gray-900">{formatOrderNumber(o.orderNumber)}</p>
                       <p className="truncate text-gray-700">{asAddress(o.shippingAddress)?.fullName ?? o.email}</p>
                       <p className="text-xs text-muted-foreground">{formatDateTimeIST(o.createdAt)}</p>
                     </div>
@@ -309,6 +307,7 @@ async function DashboardContent() {
                         label={o.paymentMethod === "COD" ? `COD · ${paymentStatusInfo[o.paymentStatus].label}` : paymentStatusInfo[o.paymentStatus].label}
                       />
                     </div>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -326,7 +325,8 @@ async function DashboardContent() {
                 {d.topProducts.map((t, i) => {
                   const share = d.topProducts[0].revenue > 0 ? (t.revenue / d.topProducts[0].revenue) * 100 : 0;
                   return (
-                    <li key={t.product!.id} className="group -mx-2 rounded-lg px-2 py-2 transition-colors hover:bg-gray-50">
+                    <li key={t.product!.id} className="-mx-2">
+                      <Link href={`/admin/products/${t.product!.id}/edit`} className="group block rounded-lg px-2 py-2 transition-colors hover:bg-gray-50">
                       <div className="flex items-center gap-3">
                         <span
                           className={cn(
@@ -340,9 +340,9 @@ async function DashboardContent() {
                           {t.product!.images[0] && <Image src={t.product!.images[0].url} alt="" fill sizes="40px" className="object-contain p-0.5" />}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <Link href={`/admin/products/${t.product!.id}/edit`} title={t.product!.title} className="line-clamp-1 text-sm font-medium text-gray-800 hover:text-brand">
+                          <p title={t.product!.title} className="line-clamp-1 text-sm font-medium text-gray-800">
                             {shortenText(t.product!.title)}
-                          </Link>
+                          </p>
                           <p className="text-xs text-muted-foreground tabular-nums">
                             {t.quantity} sold · {t.product!.stock} in stock
                           </p>
@@ -352,6 +352,7 @@ async function DashboardContent() {
                       <div className="mt-2 ml-8 h-1 overflow-hidden rounded-full bg-gray-100" aria-hidden>
                         <div className="h-full rounded-full bg-brand/70" style={{ width: `${Math.max(share, 2)}%` }} />
                       </div>
+                      </Link>
                     </li>
                   );
                 })}
@@ -396,8 +397,9 @@ async function DashboardContent() {
               {catalogue.lowStockProducts.map((p) => {
                 const out = p.stock <= 0;
                 return (
-                  <li
-                    key={p.id}
+                  <li key={p.id} className="min-w-0">
+                    <Link
+                    href={`/admin/products/${p.id}/edit`}
                     className={cn(
                       "flex min-w-0 items-center gap-3 rounded-lg border p-3 transition-colors",
                       out ? "border-rose-200 bg-rose-50/40 hover:bg-rose-50" : "border-amber-200/70 bg-amber-50/30 hover:bg-amber-50/70",
@@ -411,9 +413,9 @@ async function DashboardContent() {
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <Link href={`/admin/products/${p.id}/edit`} title={p.title} className="block truncate text-sm font-medium text-gray-800 hover:text-brand">
+                      <p title={p.title} className="truncate text-sm font-medium text-gray-800">
                         {shortenText(p.title)}
-                      </Link>
+                      </p>
                       <p className="truncate text-xs text-muted-foreground">
                         {p.brand.name} · {p.category.name}
                       </p>
@@ -421,6 +423,7 @@ async function DashboardContent() {
                         {out ? <StatusPill tone="danger" label="Out of stock" /> : <StatusPill tone="warning" label={`${p.stock} left`} />}
                       </div>
                     </div>
+                    </Link>
                   </li>
                 );
               })}

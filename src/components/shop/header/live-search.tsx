@@ -193,7 +193,7 @@ export function LiveSearch({ className }: { className?: string }) {
       </form>
 
       {showList && (
-        <div className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border bg-popover shadow-lg">
+        <div className="glass absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border bg-popover shadow-lg">
           {results.length === 0 ? (
             <p className="px-4 py-3 text-sm text-muted-foreground">{loading ? "Searching…" : "No products found."}</p>
           ) : (

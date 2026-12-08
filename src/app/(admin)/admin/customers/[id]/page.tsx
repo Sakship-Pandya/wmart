@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import { BackLink } from "@/components/ui/back-link";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Mail, Phone } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -92,9 +91,7 @@ async function CustomerContent({ params }: { params: Promise<{ id: string }> }) 
                   customer.orders.map((o) => (
                     <ClickableRow key={o.id} href={`/admin/orders/${o.id}`}>
                       <TableCell className="pl-4">
-                        <Link href={`/admin/orders/${o.id}`} className="font-semibold text-brand">
-                          {formatOrderNumber(o.orderNumber)}
-                        </Link>
+                        <span className="font-semibold text-foreground">{formatOrderNumber(o.orderNumber)}</span>
                         <p className="text-xs text-muted-foreground">
                           {o._count.items} {o._count.items === 1 ? "item" : "items"}
                         </p>

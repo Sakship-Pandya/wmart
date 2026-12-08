@@ -99,9 +99,7 @@ async function CouponsContent({ searchParams }: { searchParams: SearchParams }) 
               coupons.map((c) => (
                 <ClickableRow key={c.id} href={`/admin/coupons/${c.id}/edit`}>
                   <TableCell>
-                    <Link href={`/admin/coupons/${c.id}/edit`} className="font-mono font-semibold text-brand">
-                      {c.code}
-                    </Link>
+                    <span className="font-mono font-semibold text-foreground">{c.code}</span>
                     {/* Phones: discount and usage under the code. */}
                     <p className="text-xs text-muted-foreground md:hidden">
                       <span className="sm:hidden">{couponValueText(c.type, c.value)} · </span>

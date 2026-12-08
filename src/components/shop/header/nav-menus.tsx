@@ -76,7 +76,7 @@ export function NavMenus({ categories, brands }: { categories: NavCategory[]; br
               wide ? "w-[min(560px,90vw)]" : "w-72",
             )}
           >
-            <div className="rounded-2xl border bg-popover p-4 shadow-xl">{panel}</div>
+            <div className="glass rounded-2xl border bg-popover p-4 shadow-xl">{panel}</div>
           </div>
         )}
       </li>
