@@ -1,12 +1,31 @@
 "use client";
 
 import { useTransition } from "react";
-import { ThemedSelect } from "@/components/ui/themed-select";
 import { searchFieldBox, searchFieldButton, searchFieldIcon, searchFieldInput } from "@/components/admin/shared/search-field";
 import { cn } from "@/lib/utils";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Search, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AdminSelect } from "@/components/admin/shared/admin-select";
+
+const STATUS_OPTIONS = [
+  { value: "all", label: "All Statuses" },
+  { value: "active", label: "Active Only" },
+  { value: "inactive", label: "Inactive / Draft" },
+  { value: "in-stock", label: "In Stock" },
+  { value: "out-of-stock", label: "Out of Stock" },
+  { value: "low-stock", label: "Low Stock" },
+  { value: "needs-restock", label: "Needs Restock (low + out)" },
+];
+const SORT_OPTIONS = [
+  { value: "newest", label: "Newest Added" },
+  { value: "oldest", label: "Oldest Added" },
+  { value: "price-asc", label: "Price: Low to High" },
+  { value: "price-desc", label: "Price: High to Low" },
+  { value: "stock-desc", label: "Stock: High to Low" },
+  { value: "stock-asc", label: "Stock: Low to High" },
+  { value: "title-asc", label: "Title: A to Z" },
+];
 
 interface FilterOption {
   id: string;
@@ -96,9 +115,10 @@ export function ProductFilters({ brands, categories }: ProductFiltersProps) {
         </div>
 
         {/* Category Filter */}
-        <ThemedSelect
-          size="sm"
+        <AdminSelect
           aria-label="Category"
+          size="sm"
+          className="w-auto min-w-36"
           value={currentCategory}
           onValueChange={(v) => updateFilter({ category: v })}
           disabled={isPending}
@@ -106,9 +126,10 @@ export function ProductFilters({ brands, categories }: ProductFiltersProps) {
         />
 
         {/* Brand Filter */}
-        <ThemedSelect
-          size="sm"
+        <AdminSelect
           aria-label="Brand"
+          size="sm"
+          className="w-auto min-w-32"
           value={currentBrand}
           onValueChange={(v) => updateFilter({ brand: v })}
           disabled={isPending}
@@ -116,41 +137,27 @@ export function ProductFilters({ brands, categories }: ProductFiltersProps) {
         />
 
         {/* Stock / Status Filter */}
-        <ThemedSelect
-          size="sm"
+        <AdminSelect
           aria-label="Status"
+          size="sm"
+          className="w-auto min-w-36"
           value={currentStatus}
           onValueChange={(v) => updateFilter({ status: v })}
           disabled={isPending}
-          options={[
-            { value: "all", label: "All Statuses" },
-            { value: "active", label: "Active Only" },
-            { value: "inactive", label: "Inactive / Draft" },
-            { value: "in-stock", label: "In Stock" },
-            { value: "out-of-stock", label: "Out of Stock" },
-            { value: "low-stock", label: "Low Stock" },
-            { value: "needs-restock", label: "Needs Restock (low + out)" },
-          ]}
+          options={STATUS_OPTIONS}
         />
 
         {/* Sort Filter */}
         <div className="ml-auto flex items-center gap-1.5">
           <span className="text-xs text-muted-foreground hidden sm:inline">Sort by:</span>
-          <ThemedSelect
-            size="sm"
+          <AdminSelect
             aria-label="Sort by"
+            size="sm"
+            className="w-auto min-w-40"
             value={currentSort}
             onValueChange={(v) => updateFilter({ sort: v })}
             disabled={isPending}
-            options={[
-              { value: "newest", label: "Newest Added" },
-              { value: "oldest", label: "Oldest Added" },
-              { value: "price-asc", label: "Price: Low to High" },
-              { value: "price-desc", label: "Price: High to Low" },
-              { value: "stock-desc", label: "Stock: High to Low" },
-              { value: "stock-asc", label: "Stock: Low to High" },
-              { value: "title-asc", label: "Title: A to Z" },
-            ]}
+            options={SORT_OPTIONS}
           />
         </div>
       </div>

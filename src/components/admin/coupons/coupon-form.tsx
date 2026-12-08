@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { ThemedSelect } from "@/components/ui/themed-select";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AdminSelect } from "@/components/admin/shared/admin-select";
 import { createCoupon, updateCoupon } from "@/server/actions/admin/coupons";
 import type { CouponFormValues } from "@/lib/validations/coupon";
 
@@ -99,7 +99,7 @@ export function CouponForm({ initial }: { initial?: CouponInitial }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="type">Discount type</Label>
-            <ThemedSelect
+            <AdminSelect
               id="type"
               value={type}
               onValueChange={(v) => setType(v as "PERCENT" | "FLAT")}

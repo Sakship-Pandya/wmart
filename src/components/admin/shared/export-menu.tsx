@@ -106,7 +106,7 @@ export function ExportMenu({
         Export CSV
       </button>
       {open && (
-        <div id={menuId} className="absolute right-0 z-20 mt-2 w-72 space-y-3 rounded-lg border bg-popover p-4 text-popover-foreground shadow-lg">
+        <div id={menuId} className="admin-glass absolute right-0 z-40 mt-2 w-72 space-y-3 p-4 text-popover-foreground animate-in fade-in-0 zoom-in-95">
           {dateLabel && <p className="text-xs font-medium">{dateLabel}</p>}
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-1">
