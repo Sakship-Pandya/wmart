@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +14,8 @@ const METHODS: Record<string, { label: string; color: string }> = {
   PAYU: { label: "PayU (online)", color: "var(--chart-1)" },
 };
 const describe = (method: string) => METHODS[method] ?? { label: method, color: "#9ca3af" };
+/** Orders list filtered to this payment method over the same 30 days. */
+const ordersHref = (method: string) => `/admin/orders?method=${encodeURIComponent(method)}&days=30`;
 
 /**
  * Orders by payment method (30 days) as a donut that grows in on load. The centre shows the total,
@@ -19,6 +24,7 @@ const describe = (method: string) => METHODS[method] ?? { label: method, color: 
  */
 export function PaymentDonut({ mix }: { mix: Mix[] }) {
   const [active, setActive] = useState<string | null>(null);
+  const router = useRouter();
   const total = mix.reduce((s, p) => s + p.orders, 0);
   const totalRevenue = mix.reduce((s, p) => s + p.revenue, 0);
   const rows = [...mix].sort((a, b) => b.orders - a.orders);
@@ -58,6 +64,7 @@ export function PaymentDonut({ mix }: { mix: Mix[] }) {
               className={cn("admin-donut cursor-pointer transition-[stroke-width,opacity] duration-200", active && active !== s.method && "opacity-40")}
               onPointerEnter={() => setActive(s.method)}
               onPointerLeave={() => setActive(null)}
+              onClick={() => router.push(ordersHref(s.method))}
             />
           ))}
         </svg>
@@ -79,14 +86,15 @@ export function PaymentDonut({ mix }: { mix: Mix[] }) {
       <ul className="w-full space-y-1">
         {slices.map((s) => (
           <li key={s.method}>
-            <button
-              type="button"
+            <Link
+              href={ordersHref(s.method)}
+              title={`View ${describe(s.method).label} orders`}
               onPointerEnter={() => setActive(s.method)}
               onPointerLeave={() => setActive(null)}
               onFocus={() => setActive(s.method)}
               onBlur={() => setActive(null)}
               className={cn(
-                "flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition-colors",
+                "group flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition-colors",
                 active === s.method ? "bg-gray-50" : "hover:bg-gray-50",
               )}
             >
@@ -98,7 +106,14 @@ export function PaymentDonut({ mix }: { mix: Mix[] }) {
                 </span>
               </span>
               <span className="text-sm font-semibold text-heading tabular-nums">{formatPrice(s.revenue)}</span>
-            </button>
+              <ArrowRight
+                className={cn(
+                  "size-3.5 shrink-0 text-muted-foreground transition-[opacity,transform]",
+                  active === s.method ? "translate-x-0 opacity-100" : "-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100",
+                )}
+                aria-hidden
+              />
+            </Link>
           </li>
         ))}
       </ul>

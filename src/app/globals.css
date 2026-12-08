@@ -335,7 +335,6 @@ body:has([data-admin-shell]) {
   --chart-2: #2c2a28;
   --admin-canvas: #f6f7f9;
   --admin-sidebar-w: 16rem;
-  background-color: var(--admin-canvas);
 }
 
 /* Entrance and counting animations for the admin dashboard (skipped when reduced motion is on). */
@@ -381,20 +380,22 @@ body:has([data-admin-shell]) {
   }
 }
 
-/* ───────────────────────────── Admin glass popups ─────────────────────────────
-   Frosted glass on the pop-up surface only: menus, selects, dialogs, the phone drawer, search
-   results, tooltips and the export panel. backdrop-filter sits on the pop-up element itself (the
-   one with the data-slot / .admin-glass), so only what shows THROUGH it is softened; the page
+/* ───────────────────────────── Glass popups (store + admin) ───────────────────
+   Frosted glass on the pop-up surface only, on every page: menus, selects, dialogs, drawers
+   (cart, filters, phone menu), search suggestions, header mega-menus, tooltips and the export panel.
+   Store components use .glass, admin ones .admin-glass (same look). backdrop-filter sits on the
+   pop-up element itself (the one with the data-slot / glass class), so only what shows THROUGH it is softened; the page
    behind stays sharp. !important beats the components' own bg-popover / ring / shadow classes.
    Browsers without backdrop-filter get a near-solid white panel instead. */
-body:has([data-admin-shell]) :is(
+:is(
     [data-slot="dropdown-menu-content"],
     [data-slot="dropdown-menu-sub-content"],
     [data-slot="select-content"],
     [data-slot="dialog-content"],
     [data-slot="sheet-content"]
   ),
-.admin-glass {
+.admin-glass,
+.glass {
   background: rgb(255 255 255 / 0.96) !important;
   border: 1px solid rgb(255 255 255 / 0.6) !important;
   /* Apple-style glass edge: bright top rim + faint inner glow, soft lift, hairline outline */
@@ -407,45 +408,93 @@ body:has([data-admin-shell]) :is(
   --tw-duration: 160ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
-body:has([data-admin-shell]) :is(
+:is(
     [data-slot="dropdown-menu-content"],
     [data-slot="dropdown-menu-sub-content"],
     [data-slot="select-content"],
     [data-slot="dialog-content"]
   ),
-.admin-glass:not(.admin-glass-tip) {
+.admin-glass:not(.admin-glass-tip),
+.glass {
   border-radius: 18px !important;
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  body:has([data-admin-shell]) :is(
+  :is(
       [data-slot="dropdown-menu-content"],
       [data-slot="dropdown-menu-sub-content"],
       [data-slot="select-content"],
       [data-slot="dialog-content"],
       [data-slot="sheet-content"]
     ),
-  .admin-glass {
+  .admin-glass,
+  .glass {
     /* Thin, clear glass: colours behind show through, boosted, softly blurred. */
     background: rgb(255 255 255 / 0.42) !important;
     -webkit-backdrop-filter: blur(6px) saturate(190%) brightness(1.04) !important;
     backdrop-filter: blur(6px) saturate(190%) brightness(1.04) !important;
   }
 }
+/* Store: the same glass, frostier. Store pop-ups often open over dark hero banners and product
+   photos, where thin glass leaves the menu text unreadable; 88% white keeps it crisp; the admin pages behind are light. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body:not(:has([data-admin-shell])) :is(
+      [data-slot="dropdown-menu-content"],
+      [data-slot="dropdown-menu-sub-content"],
+      [data-slot="select-content"],
+      [data-slot="dialog-content"],
+      [data-slot="sheet-content"]
+    ),
+  .glass {
+    background: rgb(255 255 255 / 0.88) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) brightness(1.04) !important;
+    backdrop-filter: blur(20px) saturate(180%) brightness(1.04) !important;
+  }
+}
 /* Nothing inside a pop-up may paint its own solid layer over the glass. */
-body:has([data-admin-shell]) [data-slot="dialog-footer"] {
+[data-slot="dialog-footer"] {
   background: transparent !important;
   border-top-color: rgb(0 0 0 / 0.06);
 }
-body:has([data-admin-shell]) :is([data-slot="select-scroll-up-button"], [data-slot="select-scroll-down-button"]) {
+:is([data-slot="select-scroll-up-button"], [data-slot="select-scroll-down-button"]) {
   background: transparent !important;
 }
 /* Never blur the page behind a dialog or the phone drawer: just a very light tint. */
-body:has([data-admin-shell]) :is([data-slot="dialog-overlay"], [data-slot="sheet-overlay"]) {
+:is([data-slot="dialog-overlay"], [data-slot="sheet-overlay"]) {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   background-color: rgb(0 0 0 / 0.06) !important;
 }
 /* Menu rows: soft orange highlight that sits well on glass. */
-body:has([data-admin-shell]) :is([data-slot="dropdown-menu-item"], [data-slot="select-item"]):not([data-variant="destructive"]):is([data-highlighted], :focus) {
+:is([data-slot="dropdown-menu-item"], [data-slot="select-item"]):not([data-variant="destructive"]):is([data-highlighted], :focus) {
   background-color: rgb(201 77 0 / 0.08);
+}
+
+/* Bars pinned to the screen edge (store phone tab bar, product "Add to cart" bar): the same glass,
+   a little more opaque since text and buttons sit on it the whole time. No rounded corners. */
+.glass-bar {
+  background: rgb(255 255 255 / 0.9) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 -6px 24px rgb(0 0 0 / 0.06) !important;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-bar {
+    background: rgb(255 255 255 / 0.62) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(190%) brightness(1.04) !important;
+    backdrop-filter: blur(10px) saturate(190%) brightness(1.04) !important;
+  }
+}
+
+/* ───────────────────────────── Site-wide page background ─────────────────────────────
+   Soft WMart orange in the top-right corner fading to white towards the bottom-left, on every
+   page (store and admin). Fixed to the window, so it stays put while the page scrolls. Cards,
+   header, sidebar and pop-ups keep their own backgrounds on top of it. */
+body {
+  background-color: #ffffff;
+  background-image: linear-gradient(to bottom left, #ffeee2 0%, #fff5ee 25%, #fffaf6 48%, #ffffff 70%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+@media print {
+  body {
+    background: #ffffff;
+  }
 }

@@ -36,7 +36,7 @@ export function MobileNav({ categories, brands }: { categories: MenuItem[]; bran
   return (
     <>
 
-      <nav aria-label="Quick links" className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-background/95 backdrop-blur lg:hidden">
+      <nav aria-label="Quick links" className="glass-bar fixed inset-x-0 bottom-0 z-30 flex border-t bg-background/95 backdrop-blur lg:hidden">
         <Link href="/shop" className={barItem}>
           <Store className="size-5" aria-hidden /> Shop
         </Link>

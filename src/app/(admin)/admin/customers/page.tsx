@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { Users } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -93,9 +92,7 @@ async function CustomersContent({ searchParams }: { searchParams: SearchParams }
               data.customers.map((c) => (
                 <ClickableRow key={c.id} href={`/admin/customers/${c.id}`}>
                   <TableCell className="whitespace-normal">
-                    <Link href={`/admin/customers/${c.id}`} className="block max-w-[16rem] font-medium text-brand [overflow-wrap:anywhere]">
-                      {c.name}
-                    </Link>
+                    <p className="max-w-[16rem] font-medium text-foreground [overflow-wrap:anywhere]">{c.name}</p>
                     <p className="max-w-[16rem] text-xs text-muted-foreground [overflow-wrap:anywhere]">{c.email}</p>
                     {/* Phones/tablets: phone and order count, since those columns are hidden there. */}
                     <p className="text-xs text-muted-foreground lg:hidden">
