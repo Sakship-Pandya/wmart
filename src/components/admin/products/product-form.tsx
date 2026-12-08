@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, useTransition, useMemo } from "react";
-import { ThemedSelect } from "@/components/ui/themed-select";
 import { BackLink } from "@/components/ui/back-link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -28,6 +27,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { type ProductFormValues } from "@/lib/validations/product";
 import { createProduct, updateProduct } from "@/server/actions/admin/products";
 import { getCategorySpecConfig } from "@/lib/category-specs";
+import { AdminSelect } from "@/components/admin/shared/admin-select";
 
 interface BrandOption {
   id: string;
@@ -348,16 +348,11 @@ export function ProductForm({ initialData, brands, categories }: ProductFormProp
                       New Category
                     </Link>
                   </div>
-                  <ThemedSelect
-                    aria-label="Category"
-                    required
+                  <AdminSelect
+                    aria-label="Product category"
+                    className="font-medium"
                     value={categoryId}
-                    onValueChange={(v) => {
-                      setCategoryId(v);
-                      // New products take the category's default HSN code when none is typed yet.
-                      const def = categoriesList.find((c) => c.id === v)?.hsnCode;
-                      if (!isEditing && def && !hsnCode.trim()) setHsnCode(def);
-                    }}
+                    onValueChange={setCategoryId}
                     options={categoriesList.map((c) => ({ value: c.id, label: c.name }))}
                   />
                 </div>
@@ -377,9 +372,9 @@ export function ProductForm({ initialData, brands, categories }: ProductFormProp
                       New Brand
                     </Link>
                   </div>
-                  <ThemedSelect
-                    aria-label="Brand"
-                    required
+                  <AdminSelect
+                    aria-label="Brand / manufacturer"
+                    className="font-medium"
                     value={brandId}
                     onValueChange={setBrandId}
                     options={brandsList.map((b) => ({ value: b.id, label: b.name }))}

@@ -300,3 +300,152 @@
     animation-delay: calc(var(--reveal-i, 0) * 110ms + 100ms);
   }
 }
+
+/* ───────────────────────────── Admin panel theme ─────────────────────────────
+   The admin keeps WMart's own palette (burnt orange #C94D00, warm charcoal #2C2A28, see :root)
+   on a light-grey canvas with neutral greys, so white cards stand out.
+   Applied to <body> whenever an element with [data-admin-shell] is on the page, so it also
+   reaches pop-ups rendered outside the admin layout (dialogs, drawers, menus, toasts). */
+body:has([data-admin-shell]) {
+  --background: #ffffff;
+  --foreground: #2c2a28;
+  --card: #ffffff;
+  --card-foreground: #2c2a28;
+  --popover: #ffffff;
+  --popover-foreground: #2c2a28;
+  --primary: #c94d00;
+  --primary-foreground: #ffffff;
+  --secondary: #f3f4f6;
+  --secondary-foreground: #2c2a28;
+  --muted: #f3f4f6;
+  --muted-foreground: #6b7280;
+  --accent: #fff4ec;
+  --accent-foreground: #9a3b00;
+  --border: #e5e7eb;
+  --input: #d1d5db;
+  --ring: #c94d00;
+  --brand: #c94d00;
+  --brand-foreground: #ffffff;
+  --heading: #2c2a28;
+  --success: #1e7a3e;
+  --warning: #b45309;
+  --star: #ab7302;
+  /* Charts: WMart orange first; charcoal second so payment methods stay easy to tell apart. */
+  --chart-1: #c94d00;
+  --chart-2: #2c2a28;
+  --admin-canvas: #f6f7f9;
+  --admin-sidebar-w: 16rem;
+  background-color: var(--admin-canvas);
+}
+
+/* Entrance and counting animations for the admin dashboard (skipped when reduced motion is on). */
+@keyframes admin-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+/* Chart line/area wipes in left to right. */
+@keyframes admin-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+/* Donut slices grow from nothing to their own stroke-dasharray. */
+@keyframes admin-donut {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+@keyframes admin-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-admin-rise] {
+    animation: admin-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--rise-i, 0) * 60ms);
+  }
+  .admin-reveal {
+    animation: admin-reveal 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.15s both;
+  }
+  .admin-donut {
+    animation: admin-donut 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  }
+  .admin-fade-in {
+    animation: admin-fade 0.8s ease-out 0.5s both;
+  }
+}
+
+/* ───────────────────────────── Admin glass popups ─────────────────────────────
+   Frosted glass on the pop-up surface only: menus, selects, dialogs, the phone drawer, search
+   results, tooltips and the export panel. backdrop-filter sits on the pop-up element itself (the
+   one with the data-slot / .admin-glass), so only what shows THROUGH it is softened; the page
+   behind stays sharp. !important beats the components' own bg-popover / ring / shadow classes.
+   Browsers without backdrop-filter get a near-solid white panel instead. */
+body:has([data-admin-shell]) :is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="select-content"],
+    [data-slot="dialog-content"],
+    [data-slot="sheet-content"]
+  ),
+.admin-glass {
+  background: rgb(255 255 255 / 0.96) !important;
+  border: 1px solid rgb(255 255 255 / 0.6) !important;
+  /* Apple-style glass edge: bright top rim + faint inner glow, soft lift, hairline outline */
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 0 0 1px rgb(255 255 255 / 0.25),
+    0 10px 36px rgb(0 0 0 / 0.12),
+    0 0 0 0.5px rgb(0 0 0 / 0.08) !important;
+  /* a touch slower than the stock 100 ms fade/zoom, so opening feels smooth */
+  --tw-duration: 160ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+body:has([data-admin-shell]) :is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="select-content"],
+    [data-slot="dialog-content"]
+  ),
+.admin-glass:not(.admin-glass-tip) {
+  border-radius: 18px !important;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body:has([data-admin-shell]) :is(
+      [data-slot="dropdown-menu-content"],
+      [data-slot="dropdown-menu-sub-content"],
+      [data-slot="select-content"],
+      [data-slot="dialog-content"],
+      [data-slot="sheet-content"]
+    ),
+  .admin-glass {
+    /* Thin, clear glass: colours behind show through, boosted, softly blurred. */
+    background: rgb(255 255 255 / 0.42) !important;
+    -webkit-backdrop-filter: blur(6px) saturate(190%) brightness(1.04) !important;
+    backdrop-filter: blur(6px) saturate(190%) brightness(1.04) !important;
+  }
+}
+/* Nothing inside a pop-up may paint its own solid layer over the glass. */
+body:has([data-admin-shell]) [data-slot="dialog-footer"] {
+  background: transparent !important;
+  border-top-color: rgb(0 0 0 / 0.06);
+}
+body:has([data-admin-shell]) :is([data-slot="select-scroll-up-button"], [data-slot="select-scroll-down-button"]) {
+  background: transparent !important;
+}
+/* Never blur the page behind a dialog or the phone drawer: just a very light tint. */
+body:has([data-admin-shell]) :is([data-slot="dialog-overlay"], [data-slot="sheet-overlay"]) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background-color: rgb(0 0 0 / 0.06) !important;
+}
+/* Menu rows: soft orange highlight that sits well on glass. */
+body:has([data-admin-shell]) :is([data-slot="dropdown-menu-item"], [data-slot="select-item"]):not([data-variant="destructive"]):is([data-highlighted], :focus) {
+  background-color: rgb(201 77 0 / 0.08);
+}

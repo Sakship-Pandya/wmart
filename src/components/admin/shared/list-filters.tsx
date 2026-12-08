@@ -1,12 +1,12 @@
 "use client";
 
 import { useTransition } from "react";
-import { ThemedSelect } from "@/components/ui/themed-select";
 import { searchFieldBox, searchFieldButton, searchFieldIcon, searchFieldInput } from "@/components/admin/shared/search-field";
 import { cn } from "@/lib/utils";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AdminSelect } from "@/components/admin/shared/admin-select";
 
 export interface FilterSelect {
   /** URL search param name, e.g. "payment" */
@@ -72,10 +72,11 @@ export function ListFilters({
 
       <div className="flex flex-wrap items-center gap-2">
         {selects.map((s) => (
-          <ThemedSelect
+          <AdminSelect
             key={s.param}
-            size="sm"
             aria-label={s.label}
+            size="sm"
+            className="w-auto min-w-36"
             value={searchParams.get(s.param) ?? s.defaultValue ?? ""}
             onValueChange={(v) => setParam(s.param, v, s.defaultValue)}
             disabled={isPending}

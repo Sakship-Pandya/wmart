@@ -6,9 +6,11 @@ import { toast } from "sonner";
 import { Pencil, Power, Trash2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { deleteCoupon, setCouponActive } from "@/server/actions/admin/coupons";
+import { useConfirm } from "@/components/admin/shared/confirm-dialog";
 
 export function CouponRowActions({ id, code, isActive }: { id: string; code: string; isActive: boolean }) {
   const [isPending, startTransition] = useTransition();
+  const { confirm, confirmDialog } = useConfirm();
 
   const run = (fn: () => Promise<void>) =>
     startTransition(async () => {
@@ -45,8 +47,14 @@ export function CouponRowActions({ id, code, isActive }: { id: string; code: str
         aria-label={`Delete ${code}`}
         title="Delete"
         disabled={isPending}
-        onClick={() => {
-          if (!confirm(`Delete coupon ${code}? If orders already used it, it will be disabled instead.`)) return;
+        onClick={async () => {
+          const ok = await confirm({
+            title: `Delete coupon ${code}?`,
+            description: "If orders already used it, it will be disabled instead.",
+            confirmLabel: "Delete",
+            destructive: true,
+          });
+          if (!ok) return;
           run(async () => {
             const res = await deleteCoupon(id);
             toast.success(res.disabled ? `${code} was used by ${res.used} order(s), so it was disabled instead` : `${code} deleted`);
@@ -55,6 +63,7 @@ export function CouponRowActions({ id, code, isActive }: { id: string; code: str
       >
         <Trash2 className="size-4 text-destructive" />
       </Button>
+      {confirmDialog}
     </div>
   );
 }
