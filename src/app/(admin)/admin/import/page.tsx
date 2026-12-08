@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { requireAdmin } from "@/lib/auth";
 import { Upload } from "lucide-react";
 import { ImportView } from "@/components/admin/import/import-view";
 
@@ -18,7 +20,17 @@ export default function AdminImportPage() {
         </p>
       </div>
 
-      <ImportView />
+      <Suspense>
+        <AdminOnly>
+          <ImportView />
+        </AdminOnly>
+      </Suspense>
     </div>
   );
+}
+
+// Signed-out visitors are sent to the admin login instead of seeing the page.
+async function AdminOnly({ children }: { children: React.ReactNode }) {
+  await requireAdmin();
+  return <>{children}</>;
 }
