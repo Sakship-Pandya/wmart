@@ -83,16 +83,15 @@ async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
             </CardHeader>
             <CardContent className="space-y-4">
               <ul className="divide-y">
-                {order.items.map((item) => (
-                  <li key={item.id} className="flex items-center gap-3 py-3 first:pt-0">
+                {order.items.map((item) => {
+                  const body = (
+                    <>
                     <div className="relative size-14 shrink-0 overflow-hidden rounded-md border bg-muted">
                       {item.imageUrl && <Image src={item.imageUrl} alt="" fill sizes="56px" className="object-contain p-1" />}
                     </div>
                     <div className="min-w-0 flex-1">
                       {item.productId ? (
-                        <Link href={`/admin/products/${item.productId}/edit`} title={item.title} className="line-clamp-2 text-sm font-medium [overflow-wrap:anywhere]">
-                          {shortenText(item.title)}
-                        </Link>
+                        <p title={item.title} className="line-clamp-2 text-sm font-medium [overflow-wrap:anywhere]">{shortenText(item.title)}</p>
                       ) : (
                         <p title={item.title} className="line-clamp-2 text-sm font-medium [overflow-wrap:anywhere]">{shortenText(item.title)} <span className="text-muted-foreground">(deleted)</span></p>
                       )}
@@ -102,8 +101,20 @@ async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
                       </p>
                     </div>
                     <p className="text-sm font-semibold">{formatPrice(item.lineTotal)}</p>
-                  </li>
-                ))}
+                    </>
+                  );
+                  return (
+                    <li key={item.id} className="py-1.5 first:pt-0">
+                      {item.productId ? (
+                        <Link href={`/admin/products/${item.productId}/edit`} className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-muted/60">
+                          {body}
+                        </Link>
+                      ) : (
+                        <div className="flex items-center gap-3 py-1.5">{body}</div>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
               <Totals order={order} />
             </CardContent>

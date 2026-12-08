@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { toast } from "sonner";
 import {
   Package,
@@ -418,13 +417,9 @@ export function ProductTable({ products, totalCount, filters }: ProductTableProp
                   <TableCell className="whitespace-normal">
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-start gap-2">
-                        <Link
-                          href={`/admin/products/${product.id}/edit`}
-                          title={product.title}
-                          className="font-medium text-foreground [overflow-wrap:anywhere]"
-                        >
+                        <span title={product.title} className="font-medium text-foreground [overflow-wrap:anywhere]">
                           {shortenText(product.title)}
-                        </Link>
+                        </span>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">

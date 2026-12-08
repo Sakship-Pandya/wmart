@@ -8,6 +8,7 @@ export interface AdminOrderListParams {
   status?: string;
   payment?: string; // payment status
   method?: string; // PAYU | COD
+  days?: string; // "30" = placed in the last 30 days (IST), as on the dashboard
   q?: string;
   page?: number;
   pageSize?: number;
@@ -16,6 +17,21 @@ export interface AdminOrderListParams {
 function isOrderStatus(v: string | undefined): v is OrderStatus {
   return !!v && (ORDER_STATUSES as readonly string[]).includes(v);
 }
+/** Valid "last N days" filter (1–365), or null. */
+export function parseOrderDays(v: string | undefined): number | null {
+  const n = v ? Number.parseInt(v, 10) : NaN;
+  return Number.isInteger(n) && n >= 1 && n <= 365 ? n : null;
+}
+
+/** Midnight IST at the start of the last `days` days (today included), as a UTC Date. */
+function sinceIstDays(days: number): Date {
+  const DAY = 24 * 60 * 60 * 1000;
+  const IST_OFFSET = 5.5 * 60 * 60 * 1000;
+  const istNow = new Date(Date.now() + IST_OFFSET);
+  const midnightIstAsUtc = Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate());
+  return new Date(midnightIstAsUtc - IST_OFFSET - (days - 1) * DAY);
+}
+
 function isPaymentStatus(v: string | undefined): v is PaymentStatus {
   return !!v && (PAYMENT_STATUSES as readonly string[]).includes(v);
 }
@@ -30,6 +46,8 @@ export function buildAdminOrderWhere(
 ): Prisma.OrderWhereInput {
   const q = params.q?.trim();
   const orderNumber = q ? parseOrderNumber(q) : null;
+  const days = parseOrderDays(params.days);
+  if (days && !params.from) params = { ...params, from: sinceIstDays(days) };
   const base: Prisma.OrderWhereInput = {
     ...(params.from || params.to ? { createdAt: { ...(params.from ? { gte: params.from } : {}), ...(params.to ? { lt: params.to } : {}) } } : {}),
     ...(isPaymentStatus(params.payment) ? { paymentStatus: params.payment } : {}),

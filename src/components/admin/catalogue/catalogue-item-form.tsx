@@ -88,111 +88,116 @@ export function CatalogueItemForm({ kind, initial }: { kind: "brand" | "category
 
   return (
     <form onSubmit={submit} className="space-y-6" noValidate>
-      <Section title="Basics">
-        <div className="space-y-1.5">
-          <Label htmlFor="name">{kind === "brand" ? "Brand name" : "Category name"} *</Label>
-          <Input
-            id="name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            aria-invalid={!!errors.name}
-            maxLength={80}
-            autoFocus={!initial}
-            required
-          />
-          {err("name")}
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="slug">Web address</Label>
-          <div className={cn("flex items-center overflow-hidden rounded-md border border-input bg-background focus-within:ring-2 focus-within:ring-ring", errors.slug && "border-destructive")}>
-            <span className="shrink-0 border-r bg-muted px-2.5 py-2 text-xs text-muted-foreground">/{path}/</span>
-            <input
-              id="slug"
-              value={shownSlug}
-              onChange={(e) => {
-                setSlugEdited(true);
-                setSlugInput(e.target.value);
-              }}
-              aria-invalid={!!errors.slug}
-              className="h-9 min-w-0 flex-1 bg-transparent px-2.5 font-mono text-sm outline-none"
-            />
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Made from the name; change it only if you need a different link.
-            {initial && " Changing it breaks links people have already shared."}
-          </p>
-          {err("slug")}
-        </div>
-      </Section>
-
-      {kind === "category" && (
-        <Section title="Store settings">
-          <div className="grid gap-4 sm:grid-cols-3">
+      {/* Wide screens: basics and store settings on the left, search-engine fields on the right. */}
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <div className="space-y-6">
+          <Section title="Basics">
             <div className="space-y-1.5">
-              <Label htmlFor="position">Menu order</Label>
-              <input id="position" type="number" min={0} max={999} step={1} value={position} onChange={(e) => setPosition(e.target.value)} className={fieldClass} />
-              <p className="text-xs text-muted-foreground">Lower numbers show first in the store menu.</p>
-              {err("position")}
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="hsn">Default HSN code</Label>
-              <input id="hsn" inputMode="numeric" value={hsnCode} onChange={(e) => setHsnCode(e.target.value.replace(/\D/g, ""))} maxLength={8} className={cn(fieldClass, "font-mono")} />
-              <p className="text-xs text-muted-foreground">Filled in on new products in this category.</p>
-              {err("hsnCode")}
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="gst">Default GST rate</Label>
-              <ThemedSelect
-                id="gst"
-                value={gstRate}
-                onValueChange={setGstRate}
-                options={[{ value: "", label: "No default" }, ...GST_RATES.map((r) => ({ value: String(r), label: `${r}%` }))]}
+              <Label htmlFor="name">{kind === "brand" ? "Brand name" : "Category name"} *</Label>
+              <Input
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                aria-invalid={!!errors.name}
+                maxLength={80}
+                autoFocus={!initial}
+                required
               />
-              <p className="text-xs text-muted-foreground">Filled in on new products in this category.</p>
-              {err("gstRate")}
+              {err("name")}
             </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="slug">Web address</Label>
+              <div className={cn("flex items-center overflow-hidden rounded-md border border-input bg-background focus-within:ring-2 focus-within:ring-ring", errors.slug && "border-destructive")}>
+                <span className="shrink-0 border-r bg-muted px-2.5 py-2 text-xs text-muted-foreground">/{path}/</span>
+                <input
+                  id="slug"
+                  value={shownSlug}
+                  onChange={(e) => {
+                    setSlugEdited(true);
+                    setSlugInput(e.target.value);
+                  }}
+                  aria-invalid={!!errors.slug}
+                  className="h-9 min-w-0 flex-1 bg-transparent px-2.5 font-mono text-sm outline-none"
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Made from the name; change it only if you need a different link.
+                {initial && " Changing it breaks links people have already shared."}
+              </p>
+              {err("slug")}
+            </div>
+          </Section>
+
+          {kind === "category" && (
+            <Section title="Store settings">
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="position">Menu order</Label>
+                  <input id="position" type="number" min={0} max={999} step={1} value={position} onChange={(e) => setPosition(e.target.value)} className={fieldClass} />
+                  <p className="text-xs text-muted-foreground">Lower numbers show first in the store menu.</p>
+                  {err("position")}
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="hsn">Default HSN code</Label>
+                  <input id="hsn" inputMode="numeric" value={hsnCode} onChange={(e) => setHsnCode(e.target.value.replace(/\D/g, ""))} maxLength={8} className={cn(fieldClass, "font-mono")} />
+                  <p className="text-xs text-muted-foreground">Filled in on new products in this category.</p>
+                  {err("hsnCode")}
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="gst">Default GST rate</Label>
+                  <ThemedSelect
+                    id="gst"
+                    value={gstRate}
+                    onValueChange={setGstRate}
+                    options={[{ value: "", label: "No default" }, ...GST_RATES.map((r) => ({ value: String(r), label: `${r}%` }))]}
+                  />
+                  <p className="text-xs text-muted-foreground">Filled in on new products in this category.</p>
+                  {err("gstRate")}
+                </div>
+              </div>
+            </Section>
+          )}
+        </div>
+
+        <Section title="Search engines" description="How this page appears on Google. Leave empty to use the name.">
+          <div className="space-y-1.5">
+            <div className="flex items-baseline justify-between">
+              <Label htmlFor="seo-title">Page title</Label>
+              <Counter value={seoTitle} max={SEO_TITLE_MAX} />
+            </div>
+            <Input id="seo-title" value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} aria-invalid={!!errors.seoTitle} />
+            {err("seoTitle")}
+          </div>
+          <div className="space-y-1.5">
+            <div className="flex items-baseline justify-between">
+              <Label htmlFor="seo-description">Meta description</Label>
+              <Counter value={seoDescription} max={SEO_DESCRIPTION_MAX} />
+            </div>
+            <textarea
+              id="seo-description"
+              rows={3}
+              value={seoDescription}
+              onChange={(e) => setSeoDescription(e.target.value)}
+              aria-invalid={!!errors.seoDescription}
+              className="w-full rounded-md border border-input bg-background px-2.5 py-2 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            />
+            {err("seoDescription")}
+          </div>
+
+          {/* Google-style preview */}
+          <div className="rounded-xl border bg-muted/30 p-4">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Preview</p>
+            <p className="truncate text-xs text-muted-foreground">
+              wmart.co.in › {path} › {shownSlug || "…"}
+            </p>
+            <p className="truncate text-lg leading-snug text-[#1a0dab] dark:text-[#8ab4f8]">{googleTitle}</p>
+            <p className="line-clamp-2 text-sm text-muted-foreground">
+              {seoDescription.trim() || "Google will pick text from the page when this is empty."}
+            </p>
           </div>
         </Section>
-      )}
-
-      <Section title="Search engines" description="How this page appears on Google. Leave empty to use the name.">
-        <div className="space-y-1.5">
-          <div className="flex items-baseline justify-between">
-            <Label htmlFor="seo-title">Page title</Label>
-            <Counter value={seoTitle} max={SEO_TITLE_MAX} />
-          </div>
-          <Input id="seo-title" value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} aria-invalid={!!errors.seoTitle} />
-          {err("seoTitle")}
-        </div>
-        <div className="space-y-1.5">
-          <div className="flex items-baseline justify-between">
-            <Label htmlFor="seo-description">Meta description</Label>
-            <Counter value={seoDescription} max={SEO_DESCRIPTION_MAX} />
-          </div>
-          <textarea
-            id="seo-description"
-            rows={3}
-            value={seoDescription}
-            onChange={(e) => setSeoDescription(e.target.value)}
-            aria-invalid={!!errors.seoDescription}
-            className="w-full rounded-md border border-input bg-background px-2.5 py-2 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-          />
-          {err("seoDescription")}
-        </div>
-
-        {/* Google-style preview */}
-        <div className="rounded-xl border bg-muted/30 p-4">
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Preview</p>
-          <p className="truncate text-xs text-muted-foreground">
-            wmart.co.in › {path} › {shownSlug || "…"}
-          </p>
-          <p className="truncate text-lg leading-snug text-[#1a0dab] dark:text-[#8ab4f8]">{googleTitle}</p>
-          <p className="line-clamp-2 text-sm text-muted-foreground">
-            {seoDescription.trim() || "Google will pick text from the page when this is empty."}
-          </p>
-        </div>
-      </Section>
+      </div>
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={isPending}>

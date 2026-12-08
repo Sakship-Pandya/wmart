@@ -7,7 +7,7 @@ export const metadata = { title: "Add brand | WMart Admin" };
 
 export default function NewBrandPage() {
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="space-y-6">
       <div className="space-y-2">
         <BackLink href="/admin/catalogue?tab=brands">Brands</BackLink>
         <h1 className="text-3xl font-bold tracking-tight">Add brand</h1>

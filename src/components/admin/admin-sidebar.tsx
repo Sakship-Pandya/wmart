@@ -73,10 +73,27 @@ export function AdminSidebarContent({
         <AdminLogo collapsed={collapsed} />
       </div>
 
-      {/* Collapsed: no scroll box, so the hover labels can show outside the narrow sidebar. */}
-      <nav aria-label="Admin" className={cn("flex-1 space-y-5 px-3 py-3", collapsed ? "overflow-visible" : "overflow-y-auto overflow-x-hidden")}>
-        {sections.map((section) => (
-          <div key={section}>
+      {/* Collapsed: no scroll box, so the hover labels can show outside the narrow sidebar.
+          Expanded: still scrolls on very short windows, but the scrollbar itself is hidden. */}
+      <nav
+        aria-label="Admin"
+        className={cn(
+          "flex-1 space-y-5 px-3 py-3",
+          collapsed ? "overflow-visible" : "overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        )}
+      >
+        {sections.map((section, i) => (
+          <div key={section} className="relative">
+            {/* Collapsed: an orange stripe takes the place of the section name, so the groups stay apart. */}
+            {i > 0 && (
+              <span
+                aria-hidden
+                className={cn(
+                  "pointer-events-none absolute inset-x-0 top-[6px] mx-auto h-1 w-10 rounded-full bg-brand/70 transition-[opacity,transform] duration-200",
+                  collapsed ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0",
+                )}
+              />
+            )}
             <p
               className={cn(
                 "mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400 transition-opacity duration-200",

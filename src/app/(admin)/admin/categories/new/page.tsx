@@ -7,7 +7,7 @@ export const metadata = { title: "Add category | WMart Admin" };
 
 export default function NewCategoryPage() {
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="space-y-6">
       <div className="space-y-2">
         <BackLink href="/admin/catalogue?tab=categories">Categories</BackLink>
         <h1 className="text-3xl font-bold tracking-tight">Add category</h1>

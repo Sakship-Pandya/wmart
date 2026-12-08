@@ -30,7 +30,7 @@ export function StickyCartBar({ product, watchId }: { product: CardActionProduct
       aria-hidden={!visible}
       inert={!visible}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] backdrop-blur transition-transform duration-300 motion-reduce:transition-none",
+        "glass-bar fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] backdrop-blur transition-transform duration-300 motion-reduce:transition-none",
         visible ? "translate-y-0" : "translate-y-full",
       )}
     >

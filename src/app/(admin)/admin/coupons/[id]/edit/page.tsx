@@ -13,7 +13,7 @@ export const metadata = { title: "Edit coupon | WMart Admin" };
 
 export default function EditCouponPage({ params }: PageProps<"/admin/coupons/[id]/edit">) {
   return (
-    <Suspense fallback={<Skeleton className="h-[500px] max-w-3xl rounded-lg" />}>
+    <Suspense fallback={<Skeleton className="h-[500px] rounded-lg" />}>
       <EditCouponContent params={params} />
     </Suspense>
   );
@@ -27,7 +27,7 @@ async function EditCouponContent({ params }: { params: Promise<{ id: string }> }
   const totalDiscount = coupon.orders.reduce((s, o) => s + o.discount, 0);
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="space-y-6">
       <div className="space-y-2">
         <BackLink href="/admin/coupons">Coupons</BackLink>
         <div className="flex items-center gap-3">
@@ -49,16 +49,16 @@ async function EditCouponContent({ params }: { params: Promise<{ id: string }> }
           </h2>
           <ul className="divide-y text-sm">
             {coupon.orders.map((o) => (
-              <li key={o.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
-                <Link href={`/admin/orders/${o.id}`} className="font-semibold text-brand">
-                  {formatOrderNumber(o.orderNumber)}
-                </Link>
+              <li key={o.id}>
+                <Link href={`/admin/orders/${o.id}`} className="-mx-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md px-2 py-2 transition-colors hover:bg-muted/60">
+                <span className="font-semibold">{formatOrderNumber(o.orderNumber)}</span>
                 <span className="text-muted-foreground">{formatDateIST(o.createdAt)}</span>
                 <span className="text-muted-foreground">{o.email}</span>
                 <StatusPill tone={orderStatusInfo[o.status].tone} label={orderStatusInfo[o.status].label} />
                 <span className="ml-auto">
                   −{formatPrice(o.discount)} · <span className="font-medium">{formatPrice(o.total)}</span>
                 </span>
+              </Link>
               </li>
             ))}
           </ul>

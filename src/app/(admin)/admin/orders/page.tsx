@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, X } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ClickableRow } from "@/components/admin/shared/clickable-row";
@@ -8,7 +8,7 @@ import { ListFilters } from "@/components/admin/shared/list-filters";
 import { ListPagination } from "@/components/admin/shared/list-pagination";
 import { StatusPill } from "@/components/admin/shared/status-pill";
 import { OrdersExport } from "@/components/admin/orders/orders-export";
-import { getAdminOrders } from "@/server/queries/admin/orders";
+import { getAdminOrders, parseOrderDays } from "@/server/queries/admin/orders";
 import { formatPrice } from "@/lib/format";
 import {
   ORDER_STATUSES,
@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Orders | WMart Admin" };
 
-type SearchParams = Promise<{ status?: string; payment?: string; method?: string; q?: string; page?: string }>;
+type SearchParams = Promise<{ status?: string; payment?: string; method?: string; days?: string; q?: string; page?: string }>;
 
 export default function AdminOrdersPage({ searchParams }: { searchParams: SearchParams }) {
   return (
@@ -63,9 +63,17 @@ async function OrdersContent({ searchParams }: { searchParams: SearchParams }) {
     if (params.q) p.set("q", params.q);
     if (params.payment) p.set("payment", params.payment);
     if (params.method) p.set("method", params.method);
+    if (params.days) p.set("days", params.days);
     const qs = p.toString();
     return qs ? `/admin/orders?${qs}` : "/admin/orders";
   };
+  const days = parseOrderDays(params.days);
+  const withoutDays = (() => {
+    const p = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) if (v && k !== "days" && k !== "page") p.set(k, v);
+    const qs = p.toString();
+    return qs ? `/admin/orders?${qs}` : "/admin/orders";
+  })();
   const tabs = [{ value: "", label: "All", count: data.allCount }, ...ORDER_STATUSES.map((s) => ({ value: s, label: orderStatusInfo[s].label, count: data.statusCounts[s] }))];
 
   return (
@@ -106,6 +114,21 @@ async function OrdersContent({ searchParams }: { searchParams: SearchParams }) {
         ]}
       />
 
+      {days && (
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/5 py-1 pr-1 pl-3 font-medium text-brand">
+            Placed in the last {days} days
+            <Link
+              href={withoutDays}
+              aria-label="Show orders from any date"
+              className="inline-flex size-5 items-center justify-center rounded-full hover:bg-brand/15"
+            >
+              <X className="size-3" />
+            </Link>
+          </span>
+        </div>
+      )}
+
       <div className="overflow-hidden rounded-lg border bg-card">
         <Table>
           <TableHeader>
@@ -130,9 +153,7 @@ async function OrdersContent({ searchParams }: { searchParams: SearchParams }) {
               data.orders.map((o) => (
                 <ClickableRow key={o.id} href={`/admin/orders/${o.id}`} className="group">
                   <TableCell className="whitespace-normal">
-                    <Link href={`/admin/orders/${o.id}`} className="font-semibold text-brand">
-                      {formatOrderNumber(o.orderNumber)}
-                    </Link>
+                    <span className="font-semibold text-foreground">{formatOrderNumber(o.orderNumber)}</span>
                     <p className="text-xs text-muted-foreground">
                       {o.itemCount} {o.itemCount === 1 ? "item" : "items"}
                     </p>

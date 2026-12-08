@@ -83,84 +83,87 @@ export function CouponForm({ initial }: { initial?: CouponInitial }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <section className="space-y-4 rounded-lg border bg-card p-5">
-        <h2 className="text-lg font-semibold">Coupon</h2>
-        <div className="space-y-1.5">
-          <Label htmlFor="code">Coupon code</Label>
-          <div className="flex gap-2">
-            <Input id="code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="e.g. WELCOME10" className="font-mono uppercase" required maxLength={30} />
-            <Button type="button" variant="outline" onClick={generateCode} disabled={isPending}>
-              <Shuffle className="mr-1.5 size-4" /> Generate
-            </Button>
-          </div>
-          <p className="text-xs text-muted-foreground">Customers type this at checkout. Letters, numbers, - and _ only.</p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
+      {/* Full width: the two cards sit side by side on wide screens, stacked below that. */}
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <section className="space-y-4 rounded-lg border bg-card p-5">
+          <h2 className="text-lg font-semibold">Coupon</h2>
           <div className="space-y-1.5">
-            <Label htmlFor="type">Discount type</Label>
-            <AdminSelect
-              id="type"
-              value={type}
-              onValueChange={(v) => setType(v as "PERCENT" | "FLAT")}
-              options={[
-                { value: "PERCENT", label: "Percentage discount" },
-                { value: "FLAT", label: "Fixed amount (₹)" },
-              ]}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="value">{type === "PERCENT" ? "Discount (%)" : "Discount (₹)"}</Label>
-            <Input
-              id="value"
-              name="value"
-              type="number"
-              required
-              min={type === "PERCENT" ? 1 : 1}
-              max={type === "PERCENT" ? 100 : undefined}
-              step={type === "PERCENT" ? 1 : 0.01}
-              defaultValue={initial ? (initial.type === "FLAT" ? initial.value / 100 : initial.value) : ""}
-            />
-          </div>
-        </div>
-      </section>
-
-      <section className="space-y-4 rounded-lg border bg-card p-5">
-        <h2 className="text-lg font-semibold">Conditions</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="minOrderValue">Minimum order (₹)</Label>
-            <Input id="minOrderValue" name="minOrderValue" type="number" min={0} step={0.01} placeholder="No minimum" defaultValue={initial?.minOrderValue != null ? initial.minOrderValue / 100 : ""} />
-          </div>
-          {type === "PERCENT" && (
-            <div className="space-y-1.5">
-              <Label htmlFor="maxDiscount">Maximum discount (₹)</Label>
-              <Input id="maxDiscount" name="maxDiscount" type="number" min={0} step={0.01} placeholder="No cap" defaultValue={initial?.maxDiscount != null ? initial.maxDiscount / 100 : ""} />
+            <Label htmlFor="code">Coupon code</Label>
+            <div className="flex gap-2">
+              <Input id="code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="e.g. WELCOME10" className="font-mono uppercase" required maxLength={30} />
+              <Button type="button" variant="outline" onClick={generateCode} disabled={isPending}>
+                <Shuffle className="mr-1.5 size-4" /> Generate
+              </Button>
             </div>
-          )}
-          <div className="space-y-1.5">
-            <Label htmlFor="startsAt">Starts on</Label>
-            <Input id="startsAt" name="startsAt" type="date" defaultValue={toDateInput(initial?.startsAt ?? null)} />
+            <p className="text-xs text-muted-foreground">Customers type this at checkout. Letters, numbers, - and _ only.</p>
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="expiresAt">Expires on (end of day)</Label>
-            <Input id="expiresAt" name="expiresAt" type="date" defaultValue={toDateInput(initial?.expiresAt ?? null)} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="usageLimit">Total uses allowed</Label>
-            <Input id="usageLimit" name="usageLimit" type="number" min={1} step={1} placeholder="Unlimited" defaultValue={initial?.usageLimit ?? ""} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="perCustomerLimit">Uses per customer</Label>
-            <Input id="perCustomerLimit" name="perCustomerLimit" type="number" min={1} step={1} placeholder="Unlimited" defaultValue={initial?.perCustomerLimit ?? ""} />
-          </div>
-        </div>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="isActive" defaultChecked={initial?.isActive ?? true} className="size-4 accent-brand" />
-          Active (customers can use it)
-        </label>
-      </section>
 
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="type">Discount type</Label>
+              <AdminSelect
+                id="type"
+                value={type}
+                onValueChange={(v) => setType(v as "PERCENT" | "FLAT")}
+                options={[
+                  { value: "PERCENT", label: "Percentage discount" },
+                  { value: "FLAT", label: "Fixed amount (₹)" },
+                ]}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="value">{type === "PERCENT" ? "Discount (%)" : "Discount (₹)"}</Label>
+              <Input
+                id="value"
+                name="value"
+                type="number"
+                required
+                min={type === "PERCENT" ? 1 : 1}
+                max={type === "PERCENT" ? 100 : undefined}
+                step={type === "PERCENT" ? 1 : 0.01}
+                defaultValue={initial ? (initial.type === "FLAT" ? initial.value / 100 : initial.value) : ""}
+              />
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-4 rounded-lg border bg-card p-5">
+          <h2 className="text-lg font-semibold">Conditions</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="minOrderValue">Minimum order (₹)</Label>
+              <Input id="minOrderValue" name="minOrderValue" type="number" min={0} step={0.01} placeholder="No minimum" defaultValue={initial?.minOrderValue != null ? initial.minOrderValue / 100 : ""} />
+            </div>
+            {type === "PERCENT" && (
+              <div className="space-y-1.5">
+                <Label htmlFor="maxDiscount">Maximum discount (₹)</Label>
+                <Input id="maxDiscount" name="maxDiscount" type="number" min={0} step={0.01} placeholder="No cap" defaultValue={initial?.maxDiscount != null ? initial.maxDiscount / 100 : ""} />
+              </div>
+            )}
+            <div className="space-y-1.5">
+              <Label htmlFor="startsAt">Starts on</Label>
+              <Input id="startsAt" name="startsAt" type="date" defaultValue={toDateInput(initial?.startsAt ?? null)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="expiresAt">Expires on (end of day)</Label>
+              <Input id="expiresAt" name="expiresAt" type="date" defaultValue={toDateInput(initial?.expiresAt ?? null)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="usageLimit">Total uses allowed</Label>
+              <Input id="usageLimit" name="usageLimit" type="number" min={1} step={1} placeholder="Unlimited" defaultValue={initial?.usageLimit ?? ""} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="perCustomerLimit">Uses per customer</Label>
+              <Input id="perCustomerLimit" name="perCustomerLimit" type="number" min={1} step={1} placeholder="Unlimited" defaultValue={initial?.perCustomerLimit ?? ""} />
+            </div>
+          </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="isActive" defaultChecked={initial?.isActive ?? true} className="size-4 accent-brand" />
+            Active (customers can use it)
+          </label>
+        </section>
+
+      </div>
       <div className="flex gap-2">
         <Button type="submit" disabled={isPending}>
           {isPending ? "Saving…" : initial ? "Save changes" : "Create coupon"}
