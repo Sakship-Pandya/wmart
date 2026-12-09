@@ -46,7 +46,7 @@ export default function HomePage() {
 
       <section className="space-y-5">
         <h2 className="text-3xl font-bold">Products</h2>
-        <Suspense fallback={<ProductGridSkeleton count={8} />}>
+        <Suspense fallback={<ProductGridSkeleton count={10} />}>
           <HomeProductTabs />
         </Suspense>
       </section>
@@ -250,7 +250,7 @@ async function ShopBy() {
 
 async function HomeProductTabs() {
   // Categories already have their own tiles and menus, so the tabs are just "new" and "deals".
-  const [latest, deals] = await Promise.all([listLatestProducts(8), listBestDeals(8)]);
+  const [latest, deals] = await Promise.all([listLatestProducts(10), listBestDeals(10)]);
   if (latest.length === 0) {
     return <NoProducts title="No products yet" message="Products added in the admin panel or imported from a CSV will appear here." />;
   }

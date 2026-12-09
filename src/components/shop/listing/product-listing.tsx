@@ -7,10 +7,11 @@ import type { Query } from "@/lib/listing-url";
 import { ListingFilters } from "./listing-filters";
 import { ListingToolbar } from "./listing-toolbar";
 import { Pagination } from "./pagination";
+import { StickySidebar } from "./sticky-sidebar";
 
 /**
  * Shop-style product list: breadcrumbs, title, filter sidebar, sort toolbar,
- * product list and numbered pages (12 per page). Used by /shop, /c/[slug], /brand/[slug] and /search.
+ * product list and numbered pages (30 per page). Used by /shop, /c/[slug], /brand/[slug] and /search.
  */
 export async function ProductListing({
   pathname,
@@ -47,13 +48,11 @@ export async function ProductListing({
 
       <div className="grid gap-8 lg:grid-cols-[250px_1fr]">
         <aside className="hidden lg:block" aria-label="Filters">
-          {/* Stays in view while the products scroll, and scrolls on its own when the filters are
-              taller than the screen (overscroll-contain: reaching its end doesn't scroll the page).
-              The scroll box also clips sideways, so -ml-2/pl-2 and py-1 give checkboxes, focus rings and
-              the price slider's handles room without moving the filters out of line with the page. */}
-          <div className="sticky transition-[top] duration-300 ease-out motion-reduce:transition-none top-[calc(var(--header-h,0px)+1rem)] -ml-2 max-h-[calc(100dvh-var(--header-h,0px)-2rem)] overflow-y-auto overscroll-contain py-1 pr-3 pl-2 [scrollbar-gutter:stable] [scrollbar-width:thin]">
+          {/* Pins under the header while the products continue and ends with the product grid; what
+              doesn't fit scrolls inside it. Long lists inside (categories, brands) scroll on their own too. */}
+          <StickySidebar>
             <ListingFilters pathname={pathname} query={keep} {...filters} />
-          </div>
+          </StickySidebar>
         </aside>
 
         <div className="min-w-0 space-y-6">
@@ -95,7 +94,7 @@ export function ProductListingSkeleton() {
         <Skeleton className="hidden h-96 rounded-2xl lg:block" />
         <div className="space-y-6">
           <Skeleton className="h-10 rounded-full" />
-          <ProductGridSkeleton count={12} />
+          <ProductGridSkeleton count={15} />
         </div>
       </div>
     </div>

@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Mail, Phone } from "lucide-react";
 import { contact } from "@/lib/site";
 
@@ -9,8 +12,13 @@ const links = [
   { href: "/contact", label: "Help & Support" },
 ];
 
-/** Thin help row under the menus (desktop): help pages on the left, phone and email on the right (WhatsApp is the floating button). */
+/**
+ * Thin help row under the menus (desktop): help pages on the left, phone and email on the right
+ * (WhatsApp is the floating button). Shown on the home page only; every other page goes without it.
+ */
 export function HelpBar() {
+  const pathname = usePathname();
+  if (pathname !== "/") return null;
   return (
     <div className="hidden border-b lg:block">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-2 text-xs text-muted-foreground">

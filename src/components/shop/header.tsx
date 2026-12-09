@@ -96,7 +96,10 @@ export function Header() {
         </div>
       </StickyHeader>
 
-      <HelpBar />
+      {/* Reads the page address (home page only), so it renders after the rest of the page. */}
+      <Suspense fallback={null}>
+        <HelpBar />
+      </Suspense>
     </>
   );
 }

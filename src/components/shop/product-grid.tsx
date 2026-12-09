@@ -7,9 +7,10 @@ import type { CardActionProduct } from "./product-card-actions";
 /**
  * Columns follow the space the grid actually gets (a container query), not the screen:
  * the shop pages lose width to the filter sidebar, the home page and related products don't.
- * 2 on phones → 3 → 4 at most (so 8 home products = 2 rows and 12 per shop page = 3 rows).
+ * 2 on phones → 3 → 4 → 5 on desktop, with or without the filter sidebar
+ * (so 10 home products = 2 rows and 30 per shop page = 6 rows).
  */
-const GRID = "grid grid-cols-2 gap-3 sm:gap-4 @xl:grid-cols-3 @4xl:grid-cols-4";
+const GRID = "grid grid-cols-2 gap-3 sm:gap-4 @xl:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-5";
 
 export function ProductGrid({
   products,

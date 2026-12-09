@@ -65,7 +65,11 @@ export function MiniCart({ count, className }: { count: React.ReactNode; classNa
         {count}
       </SheetTrigger>
 
-      <SheetContent side="right" className="flex w-full flex-col sm:max-w-md">
+      {/* From tablets up the cart floats as a rounded panel with a small gap around it; phones get the full screen. */}
+      <SheetContent
+        side="right"
+        className="flex w-full flex-col overflow-hidden sm:max-w-md data-[side=right]:sm:inset-y-3 data-[side=right]:sm:right-3 data-[side=right]:sm:h-auto data-[side=right]:sm:rounded-3xl data-[side=right]:sm:border data-[side=right]:sm:shadow-2xl"
+      >
         <SheetHeader>
           <SheetTitle className="text-lg">Shopping cart</SheetTitle>
         </SheetHeader>

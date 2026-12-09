@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { asList, listingHref, type Query } from "@/lib/listing-url";
+import { ScrollFade } from "@/components/ui/scroll-fade";
 import { PriceRange } from "./price-range";
 
 export type Facet = { name: string; slug: string; count: number };
@@ -48,7 +49,7 @@ export function ListingFilters({
       )}
 
       {categories.length > 0 && (
-        <FilterGroup title="Categories">
+        <FilterGroup title="Categories" list>
           {categories.map((c) => (
             <CheckRow key={c.slug} label={c.name} count={c.count} checked={selectedCats.includes(c.slug)} onChange={() => go({ category: toggle(selectedCats, c.slug) })} />
           ))}
@@ -60,7 +61,7 @@ export function ListingFilters({
       </FilterGroup>
 
       {brands.length > 0 && (
-        <FilterGroup title="Brand">
+        <FilterGroup title="Brand" list>
           {brands.map((b) => (
             <CheckRow key={b.slug} label={b.name} count={b.count} checked={selectedBrands.includes(b.slug)} onChange={() => go({ brand: toggle(selectedBrands, b.slug) })} />
           ))}
@@ -74,11 +75,21 @@ export function ListingFilters({
   );
 }
 
-function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
+/**
+ * A titled filter section. Lists (list) show 5 options; the rest scroll inside the list, with no
+ * visible scrollbar and a soft orange glow on the edge that has more. max-h-36 = 5 rows of 20px + 4 gaps of 10px + padding.
+ */
+function FilterGroup({ title, list = false, children }: { title: string; list?: boolean; children: React.ReactNode }) {
   return (
-    <fieldset className="space-y-2.5">
+    <fieldset>
       <legend className="mb-2.5 text-base font-semibold text-heading">{title}</legend>
-      {children}
+      {list ? (
+        <ScrollFade className="-mx-1 max-h-36" innerClassName="px-1 py-0.5" glow="h-8">
+          <div className="space-y-2.5">{children}</div>
+        </ScrollFade>
+      ) : (
+        <div className="space-y-2.5">{children}</div>
+      )}
     </fieldset>
   );
 }

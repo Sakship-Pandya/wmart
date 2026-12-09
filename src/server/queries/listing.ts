@@ -17,7 +17,7 @@ export const SORTS = {
 export type SortKey = keyof typeof SORTS;
 
 /** Products per listing page (fixed – customers move between pages with the page numbers). */
-export const PER_PAGE = 12;
+export const PER_PAGE = 30; // 6 rows of 5 on desktop
 
 /** Options read from the URL, e.g. ?brand=dell&brand=hp&min=500&max=3000&sort=price-asc&page=2 */
 export type ListingParams = {
