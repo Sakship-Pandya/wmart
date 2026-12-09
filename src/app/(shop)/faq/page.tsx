@@ -106,7 +106,7 @@ export default function FaqPage() {
         <FaqAccordion items={faqs} />
 
         {/* Stays in view beside the questions on large screens. */}
-        <Reveal as="aside" className="space-y-4 rounded-2xl border p-6 lg:sticky lg:top-[calc(var(--header-h,0px)+1.5rem)]">
+        <Reveal as="aside" className="space-y-4 rounded-2xl border p-6 lg:sticky transition-[top] duration-300 ease-out motion-reduce:transition-none lg:top-[calc(var(--header-h,0px)+1.5rem)]">
           <div>
             <h2 className="text-xl font-bold">Can&apos;t find your answer?</h2>
             <p className="mt-1 text-sm text-muted-foreground">Our team replies quickly, {business.supportHours}.</p>

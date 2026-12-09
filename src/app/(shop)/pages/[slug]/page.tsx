@@ -42,7 +42,7 @@ export default async function PolicyPage({ params }: PageProps<"/pages/[slug]">)
         </div>
       </article>
 
-      <aside className="h-fit space-y-1 rounded-2xl bg-muted p-4 lg:sticky lg:top-[calc(var(--header-h,0px)+1.5rem)]">
+      <aside className="h-fit space-y-1 rounded-2xl bg-muted p-4 lg:sticky transition-[top] duration-300 ease-out motion-reduce:transition-none lg:top-[calc(var(--header-h,0px)+1.5rem)]">
         <p className="px-2 pb-2 text-sm font-semibold text-heading">Policies</p>
         {policies.map((p) => (
           <Link

@@ -25,7 +25,7 @@ export default function AccountLayout({ children }: LayoutProps<"/account">) {
         </Suspense>
       </div>
       <aside className="md:col-start-1 md:row-span-2 md:row-start-1 md:border-r md:bg-muted/60">
-        <div className="md:sticky md:top-[var(--header-h,0px)] md:px-4 md:py-8">
+        <div className="md:sticky transition-[top] duration-300 ease-out motion-reduce:transition-none md:top-[var(--header-h,0px)] md:px-4 md:py-8">
           <Suspense fallback={<Skeleton className="h-80 rounded-2xl" />}>
             <AccountNav />
           </Suspense>
